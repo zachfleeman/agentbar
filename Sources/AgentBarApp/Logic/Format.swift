@@ -67,11 +67,6 @@ enum Fmt {
         return tier.prefix(1).uppercased() + tier.dropFirst()
     }
 
-    /// Collectors write fixed English and AgentBar is English only, so these
-    /// map to themselves.
-    static func statusDisplayText(_ s: String) -> String { s }
-    static func helpDisplayText(_ h: String) -> String { h }
-
     static func friendlyModelName(_ id: String) -> String {
         guard !id.isEmpty else { return "Unknown" }
         var name = id
@@ -179,17 +174,5 @@ enum Fmt {
                           number(n), duration(exp - nowMs))
         }
         return plural(n, "%1 free reset", "%1 free resets", number(n))
-    }
-
-    static func cliInstallTitle(_ stage: String) -> String {
-        switch stage {
-        case "downloading": return "Downloading"
-        case "verifying": return "Verifying"
-        default: return "Installing"
-        }
-    }
-
-    static func downloadRate(_ bytesPerSec: Double) -> String {
-        bytesPerSec > 0 ? "\(number((bytesPerSec / 1e6).rounded())) MB/s" : ""
     }
 }

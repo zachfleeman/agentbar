@@ -74,10 +74,8 @@ final class Store {
     @ObservationIgnored private var retryTimer: Timer?
     @ObservationIgnored private var openTimer: Timer?
     @ObservationIgnored private var clockTimer: Timer?
-    @ObservationIgnored private var creepTimer: Timer?
     @ObservationIgnored private var phraseTimer: Timer?
     @ObservationIgnored private var minuteTimer: Timer?
-    @ObservationIgnored private var holdTimer: Timer?
     @ObservationIgnored private var syncTimer: Timer?
     @ObservationIgnored private var syncRunning = false
     @ObservationIgnored private var syncAgain = false
@@ -186,7 +184,6 @@ final class Store {
         }
         enabledProviders = Agents.ordered(enabled, order: order)
         let subscribed = enabledProviders.filter(Agents.hasSubscription)
-        // [LOCAL PLUG-IN]: local-model lines join here before ordering.
         let lines = Agents.ordered(Agents.accountLines(subscribed), order: order)
         if lines != panelProviders {
             // A new record clears an optimistic rename.
@@ -415,7 +412,6 @@ final class Store {
     // MARK: - Derived panel predicates
 
     var anySignedIn: Bool { addChecks.values.contains { $0 != "first" } }
-    // [LOCAL PLUG-IN]: && !hasIndexLocalModel.
     var blankSlate: Bool { enabledProviders.isEmpty && !anySignedIn }
     var indexShown: Bool { add.stage.isEmpty && !blankSlate }
     var picking: Bool { add.stage == "pick" || (blankSlate && add.stage.isEmpty) }
@@ -581,7 +577,7 @@ final class Store {
 
     func deleteSelected() {
         let i = keyLine
-        guard i >= 0, i < providers.count, Agents.removable(providers[i]) else { return }
+        guard i >= 0, i < providers.count else { return }
         deleteTarget = providers[i]
         dialogSelection = 1
     }
@@ -591,7 +587,6 @@ final class Store {
     func makeDefault(_ line: Line) {
         let id = Agents.defaultId(line)
         guard !id.isEmpty else { return }
-        // [LOCAL PLUG-IN]: a local line pins its model instead.
         if let a = line.account, !a.active { Actions.run(Actions.Argv.use(line.providerId, account: a.id)) }
         if defaultAgent == id { return }
         defaultAgent = id   // optimistic: the star fills at once
@@ -718,12 +713,10 @@ final class Store {
     func cancelAdd() {
         if add.stage == "more" { add.stage = "pick"; resetKeys(); return }
         follower?.terminate()
-        holdTimer?.invalidate()
         add.checkingCode = false
         add.provider = ""
         add.reauth = false
         add.stage = ""
-        updateCreepTimer()
         resetKeys()
     }
 
@@ -763,31 +756,19 @@ final class Store {
         follower = Actions.Follower(argv, onLine: { [weak self] text in
             guard let self, self.add.stage == "running" else { return }
             self.nowMs = Date().timeIntervalSince1970 * 1000
-            let effects = self.add.handle(line: text, nowMs: self.nowMs, printsPage: printsPage)
+            let effects = self.add.handle(line: text, printsPage: printsPage)
             self.apply(effects)
         }, onExit: { [weak self] in
             guard let self else { return }
             self.add.exited()
-            self.updateCreepTimer()
         })
         if follower == nil { add.exited() }
-        updateCreepTimer()
     }
 
     private func apply(_ effects: [AddFlow.Effect]) {
         for e in effects {
             switch e {
             case .openURL(let u): Actions.openURL(u, isPrivate: add.isPrivate)
-            case .startHoldTimer:
-                holdTimer?.invalidate()
-                holdTimer = Timer.scheduledTimer(withTimeInterval: 0.45, repeats: false) { [weak self] _ in
-                    MainActor.assumeIsolated {
-                        guard let self else { return }
-                        self.add.beginSignIn(self.add.heldStatus)
-                        self.updateCreepTimer()
-                    }
-                }
-            case .stopHoldTimer: holdTimer?.invalidate()
             case .done(let provider):
                 setProviderShown(provider, true)
                 refreshLimits()
@@ -796,7 +777,6 @@ final class Store {
             }
         }
         if add.needsPaste { focusPasteToken += 1 }
-        updateCreepTimer()
     }
 
     func submitPaste(_ text: String) {
@@ -834,7 +814,6 @@ final class Store {
         clockTimer = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.nowMs = Date().timeIntervalSince1970 * 1000 }
         }
-        updateCreepTimer()
         updatePhraseTimer()
         if add.needsPaste { focusPasteToken += 1 }
     }
@@ -846,24 +825,7 @@ final class Store {
         if dragIndex >= 0 { dragIndex = -1; dragTarget = -1; dragOffset = 0; dragProviders = nil }
         hoveredLine = -1
         renamingLineId = nil
-        updateCreepTimer()
         updatePhraseTimer()
-    }
-
-    private func updateCreepTimer() {
-        let want = isOpen && add.creeping
-        if want == (creepTimer != nil) { return }
-        creepTimer?.invalidate()
-        creepTimer = nil
-        guard want else { return }
-        creepTimer = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [weak self] _ in
-            MainActor.assumeIsolated {
-                guard let self else { return }
-                self.nowMs = Date().timeIntervalSince1970 * 1000
-                self.add.creep(nowMs: self.nowMs)
-                if !self.add.creeping { self.updateCreepTimer() }
-            }
-        }
     }
 
     // MARK: - Phrase rotation

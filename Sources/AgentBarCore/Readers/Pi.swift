@@ -50,20 +50,6 @@ public enum Pi {
         return canonicalRoots(roots).map { URL(fileURLWithPath: $0, isDirectory: true) }
     }
 
-    /// Kimchi's harness keeps pi-format sessions under KIMCHI_CODING_AGENT_DIR
-    /// when set, as the CLI itself reads it, else ~/.config/kimchi/harness.
-    public static var kimchiSessionsRoot: URL {
-        let base = ProcessInfo.processInfo.environment["KIMCHI_CODING_AGENT_DIR"].flatMap { $0.isEmpty ? nil : $0 }
-            .map { URL(fileURLWithPath: $0) } ?? Paths.home.appendingPathComponent(".config/kimchi/harness")
-        return base.appendingPathComponent("sessions", isDirectory: true)
-    }
-
-    /// pi's and omp's auth.json (PI_CODING_AGENT_DIR honored), for keys.
-    public static var authFiles: [URL] {
-        let pi = Env.get("PI_CODING_AGENT_DIR").map(Paths.expand) ?? Paths.home.appendingPathComponent(".pi/agent")
-        return [pi.appendingPathComponent("auth.json"), Paths.home.appendingPathComponent(".omp/agent/auth.json")]
-    }
-
     /// Session roots by realpath, so an override that aliases another root
     /// through a symlink is scanned under one spelling. A root inside another is
     /// already read with it, so it is dropped rather than counted twice.

@@ -41,7 +41,6 @@ enum Actions {
             ["launch"] + (agent.map { ["--agent", $0] } ?? []) + (provider.map { ["--provider", $0] } ?? [])
                 + (account.map { ["--account", $0] } ?? [])
         }
-        // `agentbar make`: dropped for now ("Make something cool" is out of scope).
         static func desktop(_ agent: String) -> [String] { ["launch", "--desktop", agent] }
         static let editInstructions = ["instructions", "--edit"]
         /// The CLI has no `opencode auth login` step yet, so this starts OpenCode, where

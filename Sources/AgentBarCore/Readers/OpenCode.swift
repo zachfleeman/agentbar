@@ -484,9 +484,4 @@ final class SQLiteReader {
         }
         return out
     }
-
-    /// The key of opencode's active credential for an integration
-    /// ("openrouter", "zai"), from the `credential` table of its database;
-    /// nil when there is none. STUB: the opencode reader port fills it in.
-    public static func credentialKey(_ integration: String) -> String? { nil }
 }

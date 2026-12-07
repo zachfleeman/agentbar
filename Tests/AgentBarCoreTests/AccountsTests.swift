@@ -502,24 +502,6 @@ final class AccountsCommandsTests: AccountsTestCase {
         XCTAssertEqual(AccountState.load(.codex).active, "side")
     }
 
-    func testMakeFolderAndKinds() throws {
-        XCTAssertEqual(Make.Kind(argument: "theme"), .web)
-        XCTAssertEqual(Make.Kind(argument: "plugin"), .plugin)
-        XCTAssertNil(Make.Kind(argument: "poem"))
-        let day = Date(timeIntervalSince1970: 1_800_000_000)
-        let first = try Make.folder(.game, date: day)
-        let second = try Make.folder(.game, date: day)
-        XCTAssertEqual(first.deletingLastPathComponent().path, root.appendingPathComponent("Developer/agentbar-make").path)
-        XCTAssertEqual(second.lastPathComponent, first.lastPathComponent + "-2")
-        XCTAssertThrowsError(try Make.run(.app, open: false), "no default agent")
-
-        try installFakes(["claude"])
-        try DefaultAgent.set("claude")
-        let plan = try Make.run(.plugin, open: false)
-        XCTAssertTrue(plan.cwd.lastPathComponent.hasPrefix("plugin-"))
-        XCTAssertEqual(plan.argv.last, Make.Kind.plugin.prompt)
-    }
-
     func testCheckLinesAndKeyVerdict() throws {
         XCTAssertEqual(AccountAdd.checkLines().prefix(3), ["claude first", "codex first", "grok first"])
         try signInCodex(AccountState.primaryHome(.codex), account: "a-main", email: "me@example.com")

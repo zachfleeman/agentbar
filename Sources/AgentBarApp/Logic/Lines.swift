@@ -92,7 +92,6 @@ enum Catalog {
         AddEntry(providerId: "cursor", providerName: "Cursor", group: "subscription"),
         AddEntry(providerId: "copilot", providerName: "Copilot", group: "subscription", limitsElsewhere: true),
         AddEntry(providerId: "more-subscriptions", providerName: "More", group: "subscription", more: "moreSubscriptions"),
-        AddEntry(providerId: "fireworks", providerName: "Fireworks", group: "provider"),
         AddEntry(providerId: "opencode", providerName: "OpenCode", group: "provider", printsPage: true),
         AddEntry(providerId: "openrouter", providerName: "OpenRouter", group: "provider"),
         AddEntry(providerId: "more-providers", providerName: "More", group: "provider", more: "moreProviders"),
@@ -100,7 +99,6 @@ enum Catalog {
         AddEntry(providerId: "minimax", providerName: "MiniMax", group: "moreSubscriptions"),
         AddEntry(providerId: "synthetic", providerName: "Synthetic", group: "moreSubscriptions"),
         AddEntry(providerId: "zai", providerName: "Z.ai", group: "moreSubscriptions"),
-        AddEntry(providerId: "deepseek", providerName: "DeepSeek", group: "moreProviders"),
         // Kimi has no tile of its own: kept so supportsSignIn matches,
         // never shown.
         AddEntry(providerId: "kimi", providerName: "Kimi", group: "", limitsElsewhere: true, terminalLogin: true),
@@ -123,19 +121,17 @@ enum Catalog {
 enum Agents {
     static let harnesses: [String: String] = [
         "agy": "agy", "claude": "claude", "codex": "codex", "copilot": "copilot", "cursor": "cursor-agent",
-        "deepseek": "dsh", "devin": "devin", "grok": "grok", "hermes": "hermes", "kimi": "kimi",
-        "muse": "muse", "opencode": "opencode", "qwen": "qwen",
+        "devin": "devin", "grok": "grok", "kimi": "kimi", "muse": "muse", "opencode": "opencode",
     ]
-    static let keyProviders: Set<String> = ["fireworks", "openrouter", "deepseek", "minimax", "synthetic", "zai"]
-    static let signOutProviders: Set<String> = ["agy", "claude", "codex", "copilot", "cursor", "deepseek", "fireworks",
-                                                 "grok", "minimax", "muse", "opencode", "openrouter", "synthetic", "zai"]
+    static let keyProviders: Set<String> = ["openrouter", "minimax", "synthetic", "zai"]
+    static let signOutProviders: Set<String> = ["agy", "claude", "codex", "copilot", "cursor", "grok", "minimax",
+                                                 "muse", "opencode", "openrouter", "synthetic", "zai"]
 
     static func harness(_ p: Line) -> String { harnesses[p.providerId] ?? "" }
     static func opensInAgent(_ p: Line) -> Bool { keyProviders.contains(p.providerId) }
-    // [LOCAL PLUG-IN]: a local line launches only while its model runs.
     static func launches(_ p: Line) -> Bool { !harness(p).isEmpty || opensInAgent(p) }
     static func defaultId(_ p: Line) -> String {
-        p.providerId == "local" ? "local" : opensInAgent(p) ? "opencode" : harness(p)
+        opensInAgent(p) ? "opencode" : harness(p)
     }
     static func isDefault(_ p: Line, defaultAgent: String) -> Bool {
         let id = defaultId(p)
@@ -146,15 +142,12 @@ enum Agents {
     }
 
     static func signOutArgs(_ line: Line) -> [String] {
-        guard line.providerId != "local", signOutProviders.contains(line.providerId) else { return [] }
+        guard signOutProviders.contains(line.providerId) else { return [] }
         if let a = line.account { return [line.providerId, a.id] }
         if ["claude", "codex", "grok"].contains(line.providerId) { return [line.providerId, "primary"] }
         return [line.providerId]
     }
     static func forgets(_ line: Line) -> Bool { !signOutArgs(line).isEmpty }
-    // [LOCAL PLUG-IN]: local lines have their own removal rules.
-    static func removable(_ line: Line) -> Bool { true }
-
     static func supportsSignIn(_ p: Line) -> Bool {
         guard let e = Catalog.entry(p.providerId) else { return false }
         return !e.limitsElsewhere
@@ -171,8 +164,7 @@ enum Agents {
         let status = p.usageStatusText
         let stale = p.limitsStale || (p.account?.stale ?? false)
         if status.isEmpty && !(stale && !p.authHelpText.isEmpty) { return "" }
-        let help = Fmt.helpDisplayText(p.authHelpText)
-        return help.isEmpty ? Fmt.statusDisplayText(status) : help
+        return p.authHelpText.isEmpty ? status : p.authHelpText
     }
 
     static func hasData(_ p: Line) -> Bool {

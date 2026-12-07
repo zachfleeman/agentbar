@@ -39,7 +39,6 @@ struct PanelContent: View {
             HeroView(store: store).id("top")
             if !store.indexShown { AddView(store: store) }
             if store.indexShown { LinesView(store: store) }
-            // Make something cool: the starter block plugs in here.
             if !store.footerText.isEmpty {
                 Text(store.footerText).font(Theme.font(Theme.caption)).foregroundStyle(Theme.dim)
                     .lineLimit(1).truncationMode(.tail).padding(.top, 2)

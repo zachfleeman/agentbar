@@ -44,7 +44,6 @@ struct PickView: View {
                     }
                 }
             }
-            // [LOCAL PLUG-IN]: "USE A NETWORK MODEL" and "USE A LOCAL MODEL" rows.
         }
     }
 
@@ -151,16 +150,6 @@ struct RunningStage: View {
         let a = store.add
         VStack(alignment: .leading, spacing: 12) {
             switch a.phase {
-            case "get":
-                HStack(spacing: 0) {
-                    Text(Fmt.cliInstallTitle(a.installStage)).font(Theme.font(Theme.bodySmall)).foregroundStyle(Theme.foreground)
-                        .frame(width: Theme.contentWidth * 0.34, alignment: .leading)
-                    let rate = a.fetched ? "" : Fmt.downloadRate(a.rateBytes)
-                    Meter(value: a.fetched ? 1 : a.installFill).padding(.trailing, rate.isEmpty ? 0 : 20)
-                    if !rate.isEmpty {
-                        Text(rate).font(Theme.font(Theme.bodySmall).monospacedDigit()).foregroundStyle(Theme.dim)
-                    }
-                }
             case "signin":
                 signin(a)
             default:

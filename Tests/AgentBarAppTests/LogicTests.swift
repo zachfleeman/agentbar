@@ -115,8 +115,6 @@ final class FormatTests: XCTestCase {
         XCTAssertEqual(Fmt.resetCreditsText(ResetCredits(available: 2, nextExpiresAt: "1970-01-01T01:00:00Z"), nowMs: 0),
                        "2 free resets · next expires in 1h 0m")
         XCTAssertEqual(Fmt.resetCreditsText(ResetCredits(available: 0, nextExpiresAt: ""), nowMs: 0), "")
-        XCTAssertEqual(Fmt.downloadRate(2_400_000), "2 MB/s")
-        XCTAssertEqual(Fmt.downloadRate(0), "")
     }
 }
 
@@ -148,7 +146,7 @@ final class LinesTests: XCTestCase {
         json["accounts"] = accts
         XCTAssertFalse(Agents.alarming(Agents.accountLines([line(json)]), nowMs: 0))
         XCTAssertTrue(Agents.alarming(Agents.accountLines([line(twoAccounts)]), nowMs: 0))
-        let spend = line(["id": "fireworks", "spend": ["amount": 95, "cap": 100]])
+        let spend = line(["id": "openrouter", "spend": ["amount": 95, "cap": 100]])
         XCTAssertTrue(Agents.alarming([spend], nowMs: 0))
         // A tick never counts.
         let tick = line(["id": "x", "limits": [["label": "Weekly", "percent": 0.1], ["label": "a", "title": "Opus Weekly", "percent": 0.99]]])
@@ -175,9 +173,9 @@ final class LinesTests: XCTestCase {
     }
 
     func testTablesAndPredicates() {
-        let deepseek = line(["id": "deepseek"])
-        XCTAssertTrue(Agents.opensInAgent(deepseek))
-        XCTAssertEqual(Agents.defaultId(deepseek), "opencode")
+        let zai = line(["id": "zai"])
+        XCTAssertTrue(Agents.opensInAgent(zai))
+        XCTAssertEqual(Agents.defaultId(zai), "opencode")
         XCTAssertEqual(Agents.signOutArgs(line(["id": "codex"])), ["codex", "primary"])
         XCTAssertEqual(Agents.signOutArgs(line(["id": "zai"])), ["zai"])
         XCTAssertEqual(Agents.signOutArgs(line(["id": "ollama"])), [])
@@ -194,7 +192,7 @@ final class LinesTests: XCTestCase {
     }
 
     func testHasDataAndSubscription() {
-        let historyOnly = line(["id": "local", "totalPrompts": 3])
+        let historyOnly = line(["id": "x", "totalPrompts": 3])
         XCTAssertTrue(Agents.hasData(historyOnly))
         XCTAssertFalse(Agents.hasSubscription(historyOnly))
         XCTAssertFalse(Agents.hasData(line(["id": "x", "tierLabel": "pro"])))
@@ -317,12 +315,12 @@ final class KeyTests: XCTestCase {
         var s = KeyGridState()
         s.picking = true
         let rows = KeyGrid.rows(s)
-        XCTAssertEqual(rows.map(\.count), [4, 4, 4])
-        XCTAssertEqual(rows[2].map(\.id), ["fireworks", "opencode", "openrouter", "more-providers"])
+        XCTAssertEqual(rows.map(\.count), [4, 4, 3])
+        XCTAssertEqual(rows[2].map(\.id), ["opencode", "openrouter", "more-providers"])
         s.picking = false
         s.addStage = "more"
         s.addMore = "moreProviders"
-        XCTAssertEqual(KeyGrid.rows(s).map { $0[0].id }, ["deepseek", "opencode-other"])
+        XCTAssertEqual(KeyGrid.rows(s).map { $0[0].id }, ["opencode-other"])
     }
 
     func testCursor() {
@@ -373,58 +371,46 @@ final class DragTests: XCTestCase {
 }
 
 final class AddFlowTests: XCTestCase {
-    func testDownloadThenSignIn() {
+    func testSignIn() {
         var f = AddFlow()
         f.begin(provider: "claude", isPrivate: false, isReauth: false)
         XCTAssertEqual(f.status, "Starting…")
-        XCTAssertEqual(f.handle(line: "@@agentbar progress 0 0 0", nowMs: 0, printsPage: false), [])
-        XCTAssertEqual(f.phase, "get")
-        XCTAssertTrue(f.creeping)
-        _ = f.handle(line: "@@agentbar progress 50 100 2000000 downloading", nowMs: 1000, printsPage: false)
-        XCTAssertEqual(f.installFill, 0.4, accuracy: 1e-9)
-        _ = f.handle(line: "@@agentbar progress 10 100 0 downloading", nowMs: 2000, printsPage: false)
-        XCTAssertEqual(f.installFill, 0.4, accuracy: 1e-9)   // never runs backward
-        XCTAssertEqual(f.handle(line: "@@agentbar status Sign in to Claude in the browser window that opens.", nowMs: 3000, printsPage: false), [.startHoldTimer])
-        XCTAssertTrue(f.fetched)
-        f.beginSignIn(f.heldStatus)
+        XCTAssertEqual(f.handle(line: "@@agentbar status Sign in to Claude in the browser window that opens.", printsPage: false), [])
         XCTAssertEqual(f.phase, "signin")
         XCTAssertTrue(f.pasteLinkShown)
-        _ = f.handle(line: "\u{1b}[1mOpen https://claude.ai/oauth?x=1 to continue\u{1b}[0m", nowMs: 0, printsPage: false)
+        _ = f.handle(line: "\u{1b}[1mOpen https://claude.ai/oauth?x=1 to continue\u{1b}[0m", printsPage: false)
         XCTAssertEqual(f.url, "https://claude.ai/oauth?x=1")
         XCTAssertTrue(f.reopenShown)
-        XCTAssertEqual(f.handle(line: "@@agentbar done Signed in to Claude.", nowMs: 0, printsPage: false),
-                       [.stopHoldTimer, .done(provider: "claude"), .finished])
+        XCTAssertEqual(f.handle(line: "@@agentbar done Signed in to Claude.", printsPage: false),
+                       [.done(provider: "claude"), .finished])
         XCTAssertEqual(f.stage, "")
     }
 
     func testCodesAndErrors() {
         var f = AddFlow()
         f.begin(provider: "muse", isPrivate: false, isReauth: false)
-        _ = f.handle(line: "@@agentbar status Sign in", nowMs: 0, printsPage: true)
+        _ = f.handle(line: "@@agentbar status Sign in", printsPage: true)
         XCTAssertEqual(f.phase, "signin")
-        _ = f.handle(line: "Your code: ABCD-1234", nowMs: 0, printsPage: true)
+        _ = f.handle(line: "Your code: ABCD-1234", printsPage: true)
         XCTAssertEqual(f.code, "ABCD-1234")
-        XCTAssertEqual(f.handle(line: "visit https://muse.example/device", nowMs: 0, printsPage: true), [.openURL("https://muse.example/device")])
-        XCTAssertEqual(f.handle(line: "again https://other", nowMs: 0, printsPage: true), [])
-        _ = f.handle(line: "@@agentbar key It's checked with Fireworks, then saved in OpenCode.", nowMs: 0, printsPage: false)
+        XCTAssertEqual(f.handle(line: "visit https://muse.example/device", printsPage: true), [.openURL("https://muse.example/device")])
+        XCTAssertEqual(f.handle(line: "again https://other", printsPage: true), [])
+        _ = f.handle(line: "@@agentbar key It's checked with OpenRouter, then saved in OpenCode.", printsPage: false)
         XCTAssertTrue(f.needsPaste && f.keyEntry)
         f.pasted()
         XCTAssertFalse(f.checkingCode)
-        _ = f.handle(line: "@@agentbar error Fireworks didn't accept that key.", nowMs: 0, printsPage: false)
+        _ = f.handle(line: "@@agentbar error OpenRouter didn't accept that key.", printsPage: false)
         XCTAssertEqual(f.stage, "error")
-        XCTAssertEqual(f.result, "Fireworks didn't accept that key.")
+        XCTAssertEqual(f.result, "OpenRouter didn't accept that key.")
         var g = AddFlow()
         g.begin(provider: "agy", isPrivate: false, isReauth: false)
         g.exited()
         XCTAssertEqual(g.result, "The sign-in didn't finish.")
     }
 
-    func testCheckAndProgress() {
+    func testCheck() {
         XCTAssertEqual(AddFlow.parseCheck("claude first\ncodex additional\nusage: agentbar x y z\n\n"),
                        ["claude": "first", "codex": "additional"])
-        XCTAssertEqual(AddFlow.phaseProgress(5, 10), 0.45, accuracy: 1e-9)
-        XCTAssertEqual(AddFlow.cliInstallProgress(stage: "installing", done: 1, total: 1, startedMs: 0, nowMs: 0), 0.98, accuracy: 1e-9)
-        XCTAssertEqual(AddFlow.cliInstallProgress(stage: "", done: 0, total: 0, startedMs: 0, nowMs: 0), 0.03, accuracy: 1e-9)
     }
 }
 
@@ -443,9 +429,9 @@ final class ArgvTests: XCTestCase {
     func testAgentBarEvents() {
         var f = AddFlow()
         f.begin(provider: "agy", isPrivate: false, isReauth: false)
-        _ = f.handle(line: "@@agentbar paste Once you've signed in, paste the code the page shows here.", nowMs: 0, printsPage: false)
+        _ = f.handle(line: "@@agentbar paste Once you've signed in, paste the code the page shows here.", printsPage: false)
         XCTAssertTrue(f.needsPaste)
-        _ = f.handle(line: "@@agentbar error Gemini isn't installed.", nowMs: 0, printsPage: false)
+        _ = f.handle(line: "@@agentbar error Gemini isn't installed.", printsPage: false)
         XCTAssertEqual(f.stage, "error")
     }
 

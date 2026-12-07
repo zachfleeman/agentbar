@@ -10,7 +10,6 @@ import AgentBarCore
 //   agentbar account …    accounts and sign-ins (AgentCommands.swift)
 //   agentbar default …    the default agent
 //   agentbar launch …     an agent in a new terminal, or its desktop app
-//   agentbar make …       an agent on a starter task in a new folder
 //   agentbar instructions [--edit] [harness…]
 
 let usage = """
@@ -28,7 +27,6 @@ usage: agentbar collect [--force] [--limits-only] [--print] [--except <id>]… [
        agentbar default set <line>
        agentbar launch [--agent <agent> | <agent>] [--provider <id>] [--account <id>] [--prompt <text>] [--cwd <dir>] [--pick] [--print]
        agentbar launch --desktop <agent>
-       agentbar make [--agent <agent> | --provider <id>] [--account <id>] <app|plugin|web|game> [--print]
        agentbar instructions [--edit] [harness…]
 """
 
@@ -90,8 +88,6 @@ case "default":
     exit(AgentCommands.defaultAgent(args))
 case "launch":
     exit(AgentCommands.launch(args))
-case "make":
-    exit(AgentCommands.make(args))
 case "instructions":
     exit(AgentCommands.instructions(args))
 default:

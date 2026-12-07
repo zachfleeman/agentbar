@@ -4,8 +4,6 @@ import Foundation
 enum StopKind: Hashable, Sendable {
     case instructions, add, choice, pasteCode, reopenSignIn
     case providerRemove, providerStar, providerDesktop, providerLaunch, provider, providerSignin
-    // Make something cool (makeToggle, make:<kind>, starter) plugs in here; dropped for now.
-    // [LOCAL PLUG-IN]: ownModel, localUpdate, localShare, localToggle, localLogs.
 }
 
 struct Stop: Hashable, Sendable {
@@ -56,7 +54,6 @@ enum KeyGrid {
                     i += 4
                 }
             }
-            // [LOCAL PLUG-IN]: one row per own-model offer.
         } else if s.addStage == "more" {
             for c in Catalog.moreChoices(s.addMore) { rows.append([Stop(kind: .choice, id: c.providerId)]) }
         } else if s.addStage == "running" {
@@ -65,17 +62,15 @@ enum KeyGrid {
         } else if s.addStage == "" {
             for (p, line) in s.lines.enumerated() {
                 var row: [Stop] = []
-                if Agents.removable(line) { row.append(Stop(kind: .providerRemove, index: p)) }
+                row.append(Stop(kind: .providerRemove, index: p))
                 if !Agents.defaultId(line).isEmpty && !Agents.starred(line, defaultAgent: s.defaultAgent) {
                     row.append(Stop(kind: .providerStar, index: p))
                 }
-                // Make something cool: sparkles / make stops plug in here.
                 if s.hasDesktop(line) { row.append(Stop(kind: .providerDesktop, index: p)) }
                 row.append(Stop(kind: lineStop(line), index: p))
                 rows.append(row)
                 if Agents.needsSignIn(line) { rows.append([Stop(kind: .providerSignin, index: p)]) }
             }
-            // Make something cool: starter tile rows plug in here.
         }
         return rows
     }

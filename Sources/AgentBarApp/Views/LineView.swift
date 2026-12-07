@@ -38,7 +38,6 @@ struct LineSection: View {
         VStack(alignment: .leading, spacing: 16) {
             PanelSeparator()
             HeadRow(store: store, line: line, index: index, noteInRow: noteInRow)
-            // [LOCAL PLUG-IN]: facts line, local meter, logs link, memory and share errors.
             if Agents.needsSignIn(line) {
                 let stop = Stop(kind: .providerSignin, index: index)
                 TextLink(text: "Sign-in required", idle: Theme.urgent, picked: store.hasKey(stop),
@@ -159,7 +158,7 @@ struct HeadRow: View {
         let desktop = store.desktop(line)
         let on = Agents.starred(line, defaultAgent: store.defaultAgent)
         HStack(spacing: 6) {
-            if engaged && Agents.removable(line) {
+            if engaged {
                 button(Glyph.delete, "Delete", .providerRemove) { store.deleteTarget = line; store.dialogSelection = 1 }
             }
             if !Agents.defaultId(line).isEmpty && !(on && engaged) {
@@ -174,7 +173,6 @@ struct HeadRow: View {
                 .opacity(visible ? 1 : 0)
                 .allowsHitTesting(visible && !on)
             }
-            // Make something cool: the sparkles button and make icons plug in here.
             if let desktop, engaged {
                 button(Glyph.desktop, "Open \(desktop.name)", .providerDesktop) { store.launchDesktop(line) }
             }

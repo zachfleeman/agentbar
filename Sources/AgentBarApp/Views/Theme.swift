@@ -24,8 +24,6 @@ enum Theme {
     static let separator = Color(nsColor: .labelColor).opacity(0.12)
     static let hoverFill = Color(nsColor: .labelColor).opacity(0.08)
     static let hoverBorder = Color(nsColor: .labelColor).opacity(0.25)
-    static let tileIdle = Color(nsColor: .labelColor).opacity(0.05)
-    static let tileHot = Color(nsColor: .controlAccentColor).opacity(0.14)
     static let heroBtnFill = Color(nsColor: .secondaryLabelColor).opacity(0.12)
     static let disabled = Color(nsColor: .tertiaryLabelColor)
 
@@ -39,11 +37,6 @@ enum Theme {
         let font = NSFont.monospacedDigitSystemFont(ofSize: bodySmall, weight: .regular)
         return ceil(("00h 00m" as NSString).size(withAttributes: [.font: font]).width)
     }()
-
-    static func textWidth(_ s: String, _ size: CGFloat) -> CGFloat {
-        let font = NSFont.monospacedDigitSystemFont(ofSize: size, weight: .regular)
-        return ceil((s as NSString).size(withAttributes: [.font: font]).width)
-    }
 
     /// The title's ascent: spend bars rise as tall as the letters.
     static let bodySmallAscent: CGFloat = ceil(NSFont.systemFont(ofSize: bodySmall).ascender)

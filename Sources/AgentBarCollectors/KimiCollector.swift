@@ -553,9 +553,7 @@ public struct KimiCollector: Collector {
     public let name = AGENT_NAME
     public init() {}
 
-    // MARK: Kimi Code's store, shared with the local collector
-
-    public static func harnessSources() -> [URL] { [codeHome()] }
+    // MARK: Kimi Code's store
 
     /// What harnessRows() decided owners under, for cachedScan(match:):
     /// config.toml's routes, so a scan made before a route changed never

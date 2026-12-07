@@ -416,9 +416,8 @@ final class PiReaderTests: XCTestCase {
         session(omp.appendingPathComponent("omp-gateway.jsonl"), "kimchi-dev/zai", "zqk04-glm-5.2", 104, omp: true)
         session(omp.appendingPathComponent("omp-experimental.jsonl"), "kimchi-experimental", "zqk05-deepseek-v4", 105, omp: true)
         session(harness.appendingPathComponent("harness-kimchi.jsonl"), "kimchi", "zqk06-glm-5.2", 106)
-        XCTAssertEqual(Pi.kimchiSessionsRoot.path, home.appendingPathComponent(".config/kimchi/harness/sessions").path)
         let route = Set(["kimchi", "kimchi-dev", "kimchi-experimental"])
-        let (rows, complete) = Pi.scan(pattern: #""provider"\s*:\s*"kimchi"#, roots: Pi.sessionRoots() + [Pi.kimchiSessionsRoot]) { provider, _, _ in
+        let (rows, complete) = Pi.scan(pattern: #""provider"\s*:\s*"kimchi"#, roots: Pi.sessionRoots() + [home.appendingPathComponent(".config/kimchi/harness/sessions")]) { provider, _, _ in
             route.contains(provider) || provider.hasPrefix("kimchi-dev/")
         }
         XCTAssertTrue(complete)

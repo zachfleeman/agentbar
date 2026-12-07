@@ -337,7 +337,7 @@ enum AgentCommands {
         }
     }
 
-    // MARK: - launch / make / instructions
+    // MARK: - launch / instructions
 
     struct LaunchArgs {
         var request = LaunchRequest()
@@ -402,27 +402,6 @@ enum AgentCommands {
             } else {
                 try Launch.run(parsed.request)
             }
-            return 0
-        } catch {
-            return fail(error)
-        }
-    }
-
-    static func make(_ argv: [String]) -> Int32 {
-        do {
-            let parsed = try parseLaunch(argv)
-            guard parsed.rest.count == 1, let kind = Make.Kind(argument: parsed.rest[0]) else {
-                stderr("Usage: agentbar make [--agent <agent> | --provider <id>] [--account <id>] <app|plugin|web|game>")
-                return 1
-            }
-            if let account = parsed.request.account {
-                let line = parsed.request.agent.map { AgentCatalog.provider(forHarness: AgentCatalog.normalizeHarness($0) ?? $0) } ?? DefaultAgent.current ?? ""
-                guard let p = AccountProvider(rawValue: line) else { throw AccountError("\(line) has no accounts to choose from.") }
-                _ = try AccountState.use(p, account)
-                AgentRuntime.refresh(p.rawValue, true)
-            }
-            let plan = try Make.run(kind, agent: parsed.request.agent, provider: parsed.request.provider, open: !parsed.printOnly)
-            if parsed.printOnly { describe(plan) }
             return 0
         } catch {
             return fail(error)
