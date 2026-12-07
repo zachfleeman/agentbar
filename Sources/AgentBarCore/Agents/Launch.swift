@@ -90,7 +90,7 @@ public enum Launch {
     /// Models by tokens spent, most first, from a usage record's modelUsage.
     static func usedModels(_ record: JSONObject) -> [String] {
         obj(record["modelUsage"]).map { key, value -> (String, Double) in
-            (key, obj(value).values.compactMap { v -> Double? in v is Bool ? nil : jsonNumber(v) }.reduce(0, +))
+            (key, obj(value).values.compactMap { jsonNumber($0) }.reduce(0, +))
         }.sorted { $0.1 != $1.1 ? $0.1 > $1.1 : $0.0 < $1.0 }.map(\.0)
     }
 

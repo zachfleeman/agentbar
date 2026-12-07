@@ -436,7 +436,7 @@ final class Store {
             if setupShown { return add.reauth ? "Signing in again" : "Setting up" }
             return blankSlate ? "The first one is your default" : "Subscription or per use"
         }
-        return shownPhrase.isEmpty ? "Let's make something cool" : shownPhrase
+        return shownPhrase.isEmpty ? "No usage yet" : shownPhrase
     }
 
     var footerText: String { Agents.footerText(syncStatus: syncStatus, enabled: enabledProviders) }

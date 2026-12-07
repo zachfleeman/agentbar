@@ -209,7 +209,7 @@ public enum Codex {
         let file = arr(state["file"]).compactMap { ($0 as? NSNumber)?.intValue }
         guard size > previous.size, size >= offset, offset >= 0, file == [id.dev, id.ino],
               state["model"] is String,
-              ["meta", "typed", "records", "done"].allSatisfy({ isJSONBool(state[$0]) || state[$0] is Bool }),
+              ["meta", "typed", "records", "done"].allSatisfy({ isJSONBool(state[$0]) }),
               let pending = state["pending"] as? [Any], pending.allSatisfy({ $0 is String }),
               let responses = state["responses"] as? [Any], responses.allSatisfy({ $0 is String }),
               str(state["head"]) == digest(handle, offset) else { return nil }

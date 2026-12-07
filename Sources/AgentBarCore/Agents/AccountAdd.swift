@@ -80,9 +80,9 @@ public enum AccountAdd {
         // wasn't reached.
         guard let status else { return .unchecked }
         switch status {
-        case "", "Out of credits": return .accepted
-        case "Sign-in expired": return .refused
-        case "Balance unavailable": return provider == "openrouter" ? .accepted : .unchecked
+        case Status.healthy, Status.outOfCredits: return .accepted
+        case Status.signInExpired: return .refused
+        case Status.balanceUnavailable: return provider == "openrouter" ? .accepted : .unchecked
         default: return .unchecked
         }
     }

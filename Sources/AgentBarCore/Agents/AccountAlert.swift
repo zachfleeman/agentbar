@@ -25,7 +25,7 @@ public enum AccountAlert {
     }
 
     static func percent(_ limit: JSONObject) -> Double? {
-        guard let value = limit["percent"], !(value is Bool), let n = jsonNumber(value) else { return nil }
+        guard let n = jsonNumber(limit["percent"]) else { return nil }
         return n
     }
 

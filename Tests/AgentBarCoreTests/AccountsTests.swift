@@ -368,6 +368,19 @@ final class AccountsAlertTests: AccountsTestCase {
                        .notify(alert: "notify:a:c", from: "a", to: "c", fromPeak: 95, toPeak: 40))
     }
 
+    /// Parsed from disk, a whole 1 or 0 is an NSNumber that also casts to
+    /// Bool; it is still a percent, not an unknown.
+    func testParsedWholePercentsAreKnown() throws {
+        func parsed(_ percent: String) throws -> Any {
+            try JSONSerialization.jsonObject(with: Data("[{\"percent\": \(percent), \"resetsAt\": \"\(iso(3600))\"}]".utf8))
+        }
+        XCTAssertEqual(AccountAlert.peak(try parsed("1"), now), 100)
+        XCTAssertEqual(AccountAlert.peak(try parsed("0"), now), 0)
+        XCTAssertEqual(AccountAlert.decide(registry(), usage: ["a": try parsed("1"), "b": try parsed("0.5"), "c": try parsed("0")], now: now),
+                       .notify(alert: "notify:a:c", from: "a", to: "c", fromPeak: 100, toPeak: 0))
+        XCTAssertNil(AccountAlert.peak(try parsed("true"), now))
+    }
+
     func testResetWindowCountsAsEmpty() {
         XCTAssertEqual(AccountAlert.peak(limits(0.99, resets: -60), now), 0)
         XCTAssertNil(AccountAlert.peak([], now))
