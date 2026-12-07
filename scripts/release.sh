@@ -6,9 +6,9 @@
 #
 # Needs (once):
 #   - a "Developer ID Application" certificate in the keychain
-#   - notarization credentials stored as a keychain profile (the default,
-#     miter-notary, is shared with Miter; any profile for the same team works):
-#       xcrun notarytool store-credentials <profile> --apple-id <you> --team-id <TEAM>
+#   - notarization credentials stored as a keychain profile named
+#     agentbar-notary (AGENTBAR_NOTARY_PROFILE picks another):
+#       xcrun notarytool store-credentials agentbar-notary --apple-id <you> --team-id <TEAM>
 #   - AGENTBAR_REPO=<github-user>/agentbar (for the download URL in the cask)
 # AGENTBAR_SKIP_NOTARIZE=1 builds and zips without notarizing (to try the script).
 #
@@ -20,7 +20,7 @@ cd "$(dirname "$0")/.."
 VERSION=${1:?usage: scripts/release.sh <version, e.g. 0.1.0>}
 [[ $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "version like 0.1.5 (no v)"; exit 1; }
 REPO=${AGENTBAR_REPO:?set AGENTBAR_REPO=<github-user>/agentbar}
-PROFILE=${AGENTBAR_NOTARY_PROFILE:-miter-notary}
+PROFILE=${AGENTBAR_NOTARY_PROFILE:-agentbar-notary}
 
 [ -z "$(git status --porcelain)" ] || { echo "commit or stash your changes first"; exit 1; }
 git rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null && { echo "v$VERSION is already tagged"; exit 1; }

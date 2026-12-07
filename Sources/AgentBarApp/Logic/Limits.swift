@@ -43,7 +43,12 @@ enum Limits {
         let t = label.lowercased()
         if t.contains("month") { return "Monthly" }
         if isLong(t) { return "Weekly" }
-        if t.contains("session") || spanMs(label) > 0 { return "Session" }
+        // A span written in hours or minutes ("720h window", Codex's free
+        // plan) is titled by its length, as the collectors title windows.
+        let span = spanMs(label)
+        if span >= 28 * 86_400_000 { return "Monthly" }
+        if span >= 86_400_000 { return "Weekly" }
+        if t.contains("session") || span > 0 { return "Session" }
         var plain = label
         if let r = plain.range(of: #"\s*\(.*\)\s*"#, options: .regularExpression) { plain.replaceSubrange(r, with: "") }
         plain = plain.trimmingCharacters(in: .whitespacesAndNewlines)

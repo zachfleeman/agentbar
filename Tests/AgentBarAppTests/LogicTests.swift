@@ -448,4 +448,12 @@ final class ArgvTests: XCTestCase {
         _ = f.handle(line: "@@agentbar error Gemini isn't installed.", nowMs: 0, printsPage: false)
         XCTAssertEqual(f.stage, "error")
     }
+
+    func testWindowTitleByLength() {
+        XCTAssertEqual(Limits.title("720h window"), "Monthly")
+        XCTAssertEqual(Limits.title("168h window"), "Weekly")
+        XCTAssertEqual(Limits.title("5h window"), "Session")
+        XCTAssertEqual(Limits.title("Session (5-hour)"), "Session")
+        XCTAssertEqual(Limits.title("Weekly (7-day)"), "Weekly")
+    }
 }
