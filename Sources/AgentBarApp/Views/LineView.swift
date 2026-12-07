@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// The lines, with drag-to-reorder (§6.5).
+/// The lines, with drag-to-reorder.
 struct LinesView: View {
     @Bindable var store: Store
 
@@ -26,7 +26,7 @@ struct LinesView: View {
     }
 }
 
-/// One line (`ProviderSection`, §4.2).
+/// One line of the panel.
 struct LineSection: View {
     @Bindable var store: Store
     var line: Line
@@ -69,7 +69,7 @@ struct LineSection: View {
     }
 }
 
-/// Head row (§4.2.1): mark, name, account, plan, note, actions.
+/// Head row: mark, name, account, plan, note, actions.
 struct HeadRow: View {
     @Bindable var store: Store
     var line: Line
@@ -191,7 +191,7 @@ struct HeadRow: View {
     }
 }
 
-/// The info mark (§4.2.6).
+/// The info mark.
 struct UsageNoteMark: View {
     var text: String
     var body: some View {
@@ -200,7 +200,7 @@ struct UsageNoteMark: View {
     }
 }
 
-/// CompactLimit (§4.2.3).
+/// CompactLimit.
 struct LimitRow: View {
     @Bindable var store: Store
     var line: Line
@@ -243,7 +243,7 @@ struct LimitRow: View {
     }
 }
 
-/// Prepaid balance (§4.2.4).
+/// Prepaid balance.
 struct BalanceRow: View {
     var balance: Balance
     var body: some View {
@@ -265,7 +265,7 @@ struct BalanceRow: View {
     }
 }
 
-/// Pay as you go (§4.2.5): a cap meter, or 30 day bars.
+/// Pay as you go: a cap meter, or 30 day bars.
 struct SpendRow: View {
     var spend: Spend
     var recentDays: [DayCount]

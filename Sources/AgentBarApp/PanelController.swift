@@ -9,7 +9,7 @@ final class PanelWindow: NSPanel {
     override var canBecomeMain: Bool { false }
 }
 
-/// The panel under the status item (§4.0): material background, fitted
+/// The panel under the status item: material background, fitted
 /// height capped at 860, closes on Esc, a click outside, or losing key.
 @MainActor
 final class PanelController: NSObject, NSWindowDelegate {
@@ -141,7 +141,7 @@ final class PanelController: NSObject, NSWindowDelegate {
     private func consumes(_ e: NSEvent) -> Bool {
         guard e.window === panel || e.type == .keyDown && panel.isKeyWindow else { return false }
         if e.type == .mouseMoved {
-            // Only real pointer movement counts as hovering (§6.2).
+            // Only real pointer movement counts as hovering.
             let p = NSEvent.mouseLocation
             if p != lastMouse { lastMouse = p; store.pointerMoved() }
             return false

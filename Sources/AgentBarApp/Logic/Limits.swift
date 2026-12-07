@@ -1,13 +1,13 @@
 import Foundation
 
-/// A model-scoped allowance drawn as a tick on its window's meter (§3.2).
+/// A model-scoped allowance drawn as a tick on its window's meter.
 struct ScopedTick: Hashable, Sendable {
     var title: String
     var percent: Double
     var resetAt: String
 }
 
-/// One meter row's data (§3.1).
+/// One meter row's data.
 struct LimitWindowRow: Hashable, Sendable {
     var title: String
     /// Fraction 0…1 (not clamped; the meter clamps).
@@ -16,7 +16,7 @@ struct LimitWindowRow: Hashable, Sendable {
     var scoped: [ScopedTick] = []
 }
 
-/// Limits normalization (spec §3). `nowMs` is the panel clock.
+/// Limits normalization. `nowMs` is the panel clock.
 enum Limits {
     static func firstMatch(_ pattern: String, _ text: String) -> [String]? {
         guard let re = try? NSRegularExpression(pattern: pattern),

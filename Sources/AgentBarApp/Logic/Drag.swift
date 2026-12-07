@@ -1,6 +1,6 @@
 import Foundation
 
-/// Drag-to-reorder math (§6.5, upstream elsewhen/Model.js).
+/// Drag-to-reorder math.
 enum Drag {
     static let hysteresis = 0.6
 

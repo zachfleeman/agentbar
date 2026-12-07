@@ -1,7 +1,6 @@
 import Foundation
 
-/// Text helpers (spec §5.2, §5.3). Numbers are ungrouped, as upstream
-/// prints them ("$1234.50", "1000.0K"), for parity (§9.3 #22).
+/// Text helpers. Numbers are ungrouped ("$1234.50", "1000.0K").
 enum Fmt {
     /// `formatNumber(n, d?)`: `String(n)` without decimals, `toFixed(d)` with.
     static func number(_ n: Double, _ digits: Int? = nil) -> String {
@@ -119,7 +118,7 @@ enum Fmt {
         return f.string(from: d)
     }
 
-    // MARK: Money (§5.3)
+    // MARK: Money
 
     static func currencyPrefix(_ c: String) -> String {
         let code = (c.isEmpty ? "USD" : c).uppercased()

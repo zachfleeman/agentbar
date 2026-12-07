@@ -11,45 +11,40 @@ enum Actions {
     // MARK: - The argv (without the leading `agentbar`)
 
     enum Argv {
-        /// §7.2: `<id> <first|additional>` lines.
+        /// `<id> <first|additional>` lines.
         static let check = ["account", "add", "--check"]
-        /// §7.1 #6: add a sign-in, following the `@@agentbar` event stream (§7.3).
+        /// Add a sign-in, following the `@@agentbar` event stream.
         static func add(_ agent: String, label: String) -> [String] {
             ["account", "add", "--events", agent] + (label.isEmpty ? [] : [label])
         }
-        /// §7.1 #7: sign in again; `account` is an account id or ":primary".
+        /// Sign in again; `account` is an account id or ":primary".
         static func reauth(_ agent: String, account: String) -> [String] {
             ["account", "add", "--events", "--reauth", account, agent]
         }
-        /// §7.1 #8/#9: `args` = signOutArgs (agent [, account id | "primary"]).
+        /// `args` = signOutArgs (agent [, account id | "primary"]).
         /// Copilot too: the CLI opens a terminal for its sign-out itself.
         static func remove(_ args: [String]) -> [String] { ["account", "remove", "--yes", "--agent"] + args }
-        /// §7.1 #10.
         static func rename(_ agent: String, account: String, label: String) -> [String] {
             ["account", "rename", agent, account, label]
         }
-        /// §7.1 #11.
         static func use(_ agent: String, account: String) -> [String] { ["account", "use", agent, account] }
-        /// §7.1 #12: a harness id or provider id (the CLI maps key
+        /// A harness id or provider id (the CLI maps key
         /// providers to opencode).
         static func setDefault(_ id: String) -> [String] { ["default", "agent", "--select", id] }
         /// Prints the default agent's id, or nothing.
         static let readDefault = ["default", "agent"]
-        /// §7.1 #13: the default agent with a picker (the CLI picks the terminal).
+        /// The default agent with a picker (the CLI picks the terminal).
         static let launchDefault = ["launch", "--pick"]
-        /// §7.1 #14/#15: a line. Key providers open in OpenCode with
+        /// A line. Key providers open in OpenCode with
         /// `--provider`; `--account` switches a non-active account first.
         static func launch(agent: String? = nil, provider: String? = nil, account: String? = nil) -> [String] {
             ["launch"] + (agent.map { ["--agent", $0] } ?? []) + (provider.map { ["--provider", $0] } ?? [])
                 + (account.map { ["--account", $0] } ?? [])
         }
-        // §7.1 #16/#17 `agentbar make`: dropped for now ("Make something cool" is out of scope).
-        /// §7.1 #20.
+        // `agentbar make`: dropped for now ("Make something cool" is out of scope).
         static func desktop(_ agent: String) -> [String] { ["launch", "--desktop", agent] }
-        /// §7.1 #18.
         static let editInstructions = ["instructions", "--edit"]
-        /// §7.1 #21: upstream runs `opencode auth login` in a terminal. The
-        /// CLI has no such command yet, so this starts OpenCode, where
+        /// The CLI has no `opencode auth login` step yet, so this starts OpenCode, where
         /// `/connect` adds a provider. (Gap.)
         static let otherOpenCodeProvider = ["launch", "--agent", "opencode"]
     }
@@ -104,7 +99,7 @@ enum Actions {
         }
     }
 
-    /// Remove a sign-in; a notification says so when it fails (§6.7).
+    /// Remove a sign-in; a notification says so when it fails.
     static func remove(_ args: [String], title: String, agent: String) {
         Task {
             guard let out = await capture(Argv.remove(args), mergeStderr: true) else { return }
@@ -123,7 +118,7 @@ enum Actions {
         try? await center.add(UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil))
     }
 
-    // MARK: - The followed add (§7.3)
+    // MARK: - The followed add
 
     /// A running `agentbar account add --events`: stdout lines and the exit
     /// arrive on the main queue; stdin takes pasted codes; cancel = SIGTERM.
@@ -166,7 +161,7 @@ enum Actions {
         func terminate() { if process.isRunning { process.terminate() } }
     }
 
-    // MARK: - Desktop apps (§6.8, §9.3 #12)
+    // MARK: - Desktop apps
 
     /// Candidate bundle ids per agent. None of these apps is installed on
     /// the Mac this was written on (checked /Applications with mdls), so
@@ -203,7 +198,7 @@ enum Actions {
     }
 
     /// Sign-in pages open in the default browser; there is no generic
-    /// private mode on macOS (§9.3 #13), so `isPrivate` is ignored.
+    /// private mode on macOS, so `isPrivate` is ignored.
     @MainActor
     static func openURL(_ text: String, isPrivate: Bool = false) {
         guard let url = URL(string: text), url.scheme == "https" else { return }

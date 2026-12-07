@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The add / sign-in screens (§4.6).
+/// The add / sign-in screens.
 struct AddView: View {
     @Bindable var store: Store
 
@@ -23,7 +23,7 @@ struct AddView: View {
     }
 }
 
-/// Pick (§4.6.2): the subscription and pay-as-you-go blocks.
+/// Pick: the subscription and pay-as-you-go blocks.
 struct PickView: View {
     @Bindable var store: Store
 
@@ -85,7 +85,7 @@ struct AddChoiceTile: View {
     }
 }
 
-/// The More list (§4.6.3).
+/// The More list.
 struct MoreList: View {
     @Bindable var store: Store
     @State private var hovered = ""
@@ -119,7 +119,7 @@ struct MoreList: View {
     }
 }
 
-/// Name a further account (§4.6.4).
+/// Name a further account.
 struct NameStage: View {
     @Bindable var store: Store
     @State private var text = ""
@@ -141,7 +141,7 @@ struct NameStage: View {
     }
 }
 
-/// The event-stream follower's view (§4.6.5).
+/// The event-stream follower's view.
 struct RunningStage: View {
     @Bindable var store: Store
     @State private var paste = ""

@@ -2,7 +2,7 @@ import AppKit
 import AgentBarCore
 import UserNotifications
 
-/// The status item (§2), the panel, and the IPC channel (§9.3 #11).
+/// The status item, the panel, and the IPC channel.
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let store = Store()
@@ -35,7 +35,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                                                             suspensionBehavior: .deliverImmediately)
     }
 
-    /// The robot glyph: a template normally, systemRed when alarming (§1.9).
+    /// The robot glyph: a template normally, systemRed when alarming.
     private func updateIcon(alarming: Bool) {
         guard let button = statusItem?.button else { return }
         let config = NSImage.SymbolConfiguration(pointSize: 14, weight: .regular)
@@ -67,7 +67,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    // MARK: - Right-click menu (§9.3 #15)
+    // MARK: - Right-click menu
 
     private func showMenu() {
         panel.close()

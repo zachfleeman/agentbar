@@ -2,7 +2,7 @@ import CoreServices
 import Foundation
 
 /// FSEvents on a few directories, with file-level events so in-place
-/// writes count as well as the collectors' atomic renames (§1.3: a watch on
+/// writes count as well as the collectors' atomic renames (a watch on
 /// a replaced file breaks, a directory watch doesn't).
 final class FileWatcher: @unchecked Sendable {
     private var stream: FSEventStreamRef?

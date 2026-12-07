@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The panel's content (§4.0): hero, add view or lines, footer.
+/// The panel's content: hero, add view or lines, footer.
 struct PanelView: View {
     @Bindable var store: Store
     var onHeight: (CGFloat) -> Void
@@ -39,7 +39,7 @@ struct PanelContent: View {
             HeroView(store: store).id("top")
             if !store.indexShown { AddView(store: store) }
             if store.indexShown { LinesView(store: store) }
-            // Make something cool: the starter block (§4.5) plugs in here.
+            // Make something cool: the starter block plugs in here.
             if !store.footerText.isEmpty {
                 Text(store.footerText).font(Theme.font(Theme.caption)).foregroundStyle(Theme.dim)
                     .lineLimit(1).truncationMode(.tail).padding(.top, 2)
@@ -51,7 +51,7 @@ struct PanelContent: View {
     }
 }
 
-// MARK: - Hero (§4.1)
+// MARK: - Hero
 
 struct HeroView: View {
     @Bindable var store: Store
@@ -97,7 +97,7 @@ struct HeroView: View {
     }
 }
 
-// MARK: - Confirm dialog (§6.7)
+// MARK: - Confirm dialog
 
 struct ConfirmDialog: View {
     @Bindable var store: Store

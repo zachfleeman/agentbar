@@ -1,6 +1,6 @@
 import Foundation
 
-/// A keyboard stop (§6.1).
+/// A keyboard stop.
 enum StopKind: Hashable, Sendable {
     case instructions, add, choice, pasteCode, reopenSignIn
     case providerRemove, providerStar, providerDesktop, providerLaunch, provider, providerSignin
@@ -81,7 +81,7 @@ enum KeyGrid {
     }
 }
 
-/// The cursor (§6.2): one highlight shared by keyboard and pointer.
+/// The cursor: one highlight shared by keyboard and pointer.
 struct KeyCursor: Equatable {
     var row = 0
     var column = 0

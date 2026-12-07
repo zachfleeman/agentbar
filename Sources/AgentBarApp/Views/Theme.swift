@@ -1,10 +1,10 @@
 import AppKit
 import SwiftUI
 
-/// Sizes and color roles (spec §0.1, §0.2) mapped to macOS: semantic
+/// Sizes and color roles mapped to macOS: semantic
 /// NSColors and the accent color, with upstream's alpha ratios.
 enum Theme {
-    /// §9.3 #20: the panel and cards use 10; small controls 6 (a 10 radius
+    /// The panel and cards use 10; small controls 6 (a 10 radius
     /// on a 23 px button reads as a circle).
     static let radius: CGFloat = 10
     static let controlRadius: CGFloat = 6
@@ -61,7 +61,7 @@ func withAnimationEaseOut(_ seconds: Double, _ body: () -> Void) {
     if let a = Theme.easeOut(seconds) { withAnimation(a, body) } else { body() }
 }
 
-/// Glyphs (§0.3) as SF Symbols.
+/// Glyphs as SF Symbols.
 enum Glyph {
     static let robot = "cpu"
     static let instructions = "doc.text"

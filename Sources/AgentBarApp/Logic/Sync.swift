@@ -1,6 +1,6 @@
 import Foundation
 
-/// The panel's settings (§1.2), read from `Paths.settingsFile` with
+/// The panel's settings, read from `Paths.settingsFile` with
 /// upstream's rules (AgentBarCore's `Settings` clamps and parses a little
 /// differently, so the app reads the raw keys itself).
 struct PanelSettings: Equatable, Sendable {
@@ -43,7 +43,7 @@ struct PanelSettings: Equatable, Sendable {
     var syncConfigured: Bool { syncOn && !syncDir.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 }
 
-/// What the sync merge produced (§1.10).
+/// What the sync merge produced.
 struct SyncAggregate: Equatable, Sendable {
     var deviceCount = 0
     var devices: [String] = []

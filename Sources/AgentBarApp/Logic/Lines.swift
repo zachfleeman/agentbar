@@ -1,6 +1,6 @@
 import Foundation
 
-/// A display provider (§1.4), and after `accountLines` (§1.6) one line of
+/// A display provider, and after `accountLines` one line of
 /// the panel. Stat fields come from the sync aggregate when synced.
 struct Line: Hashable, Sendable, Identifiable {
     var providerId: String
@@ -68,7 +68,7 @@ struct Line: Hashable, Sendable, Identifiable {
     }
 }
 
-/// The add catalog (§4.6.1). The China variant is dropped (§9.3 #17).
+/// The add catalog. The China variant is dropped.
 struct AddEntry: Hashable, Sendable {
     var providerId: String
     var providerName: String
@@ -119,7 +119,7 @@ enum Catalog {
     static func choice(_ id: String) -> AddEntry? { id == otherOpenCode.providerId ? otherOpenCode : entry(id) }
 }
 
-/// The per-provider tables (§1.11) and line predicates.
+/// The per-provider tables and line predicates.
 enum Agents {
     static let harnesses: [String: String] = [
         "agy": "agy", "claude": "claude", "codex": "codex", "copilot": "copilot", "cursor": "cursor-agent",
@@ -210,7 +210,7 @@ enum Agents {
         return out
     }
 
-    /// Stable sort by the remembered order (§1.7).
+    /// Stable sort by the remembered order.
     static func ordered(_ list: [Line], order: [String]) -> [Line] {
         func rank(_ p: Line) -> Int {
             if let i = order.firstIndex(of: p.lineId) { return i }
@@ -235,7 +235,7 @@ enum Agents {
         return ids
     }
 
-    /// The bar icon's urgent state (§1.9) over the lines.
+    /// The bar icon's urgent state over the lines.
     static func alarming(_ lines: [Line], nowMs: Double) -> Bool {
         for l in lines {
             if let a = l.account, !a.active { continue }
@@ -245,7 +245,7 @@ enum Agents {
         return false
     }
 
-    /// Near a switch threshold: refresh limits every 3 minutes (§1.8).
+    /// Near a switch threshold: refresh limits every 3 minutes.
     static func nearLimit(_ records: [UsageRecord]) -> Bool {
         records.contains { r in
             guard r.accounts.count >= 2 else { return false }
@@ -263,7 +263,7 @@ enum Agents {
         return ""
     }
 
-    /// The hero's rotating phrases (§1.12) over the enabled providers.
+    /// The hero's rotating phrases over the enabled providers.
     static func summaryPhrases(_ providers: [Line]) -> [String] {
         var week = 0.0, today = 0.0, prompts = 0.0, sessions = 0.0
         var byDay: [(String, Double)] = []

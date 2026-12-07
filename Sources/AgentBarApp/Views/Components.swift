@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-// MARK: - Marks (§4.3)
+// MARK: - Marks
 
 /// The agent marks in the resource bundle. Looked up inside the .app first
 /// (Bundle.module can point at the build directory), then beside the
@@ -69,7 +69,7 @@ struct MarkView: View {
     }
 }
 
-// MARK: - Tooltips (§0.4 PanelToolTip)
+// MARK: - Tooltips
 
 /// A 400 ms tooltip in a small window of its own: `.help` tooltips don't
 /// show reliably in a key panel of an app that isn't active.
@@ -176,7 +176,7 @@ extension View {
     }
 }
 
-// MARK: - Shared components (§0.4)
+// MARK: - Shared components
 
 struct PanelSeparator: View {
     var body: some View { Rectangle().fill(Theme.separator).frame(height: 1).frame(maxWidth: .infinity) }
@@ -280,7 +280,7 @@ struct TextLink: View {
     }
 }
 
-/// The meter (§4.2.3): a 4 px track, a fill, and 2×10 ticks.
+/// The meter: a 4 px track, a fill, and 2×10 ticks.
 struct Meter: View {
     var value: Double
     var alarming = false
@@ -309,7 +309,7 @@ struct Meter: View {
     }
 }
 
-/// TextField + FieldConfirm (§0.4).
+/// TextField + FieldConfirm.
 struct ConfirmField: View {
     var placeholder: String
     @Binding var text: String

@@ -10,7 +10,7 @@ import SystemConfiguration
 /// timers, the CLI and the view.
 @MainActor @Observable
 final class Store {
-    // MARK: Data (§1)
+    // MARK: Data
 
     private(set) var records: [String: UsageRecord] = [:]
     @ObservationIgnored private var recordKeys: [String: String] = [:]
@@ -20,7 +20,7 @@ final class Store {
     private(set) var defaultAgent = ""
     private(set) var aggregate: SyncAggregate?
     private(set) var syncStatus = ""
-    /// The panel clock (§6.9): countdowns read this, not the live time.
+    /// The panel clock: countdowns read this, not the live time.
     var nowMs = Date().timeIntervalSince1970 * 1000
 
     private(set) var enabledProviders: [Line] = []
@@ -29,7 +29,7 @@ final class Store {
     private(set) var alarming = false
     private(set) var nearLimit = false
 
-    // MARK: Panel state (§4, §6)
+    // MARK: Panel state
 
     private(set) var isOpen = false
     var add = AddFlow()
@@ -50,7 +50,7 @@ final class Store {
     var focusPasteToken = 0
     var scrollToTopToken = 0
 
-    // Drag (§6.5).
+    // Drag.
     var dragIndex = -1
     var dragTarget = -1
     var dragOffset = 0.0
@@ -89,7 +89,7 @@ final class Store {
         return ProcessInfo.processInfo.hostName
     }()
 
-    // MARK: - Start (§1.3 #5)
+    // MARK: - Start
 
     func start() {
         Paths.ensure(Paths.settingsFile.deletingLastPathComponent())
@@ -125,7 +125,7 @@ final class Store {
         if touchedUsage { rescan(force: false) }
     }
 
-    // MARK: - Records (§1.3)
+    // MARK: - Records
 
     /// List the dir; reload each record, ignoring loads that change only
     /// `updatedAt`. `force` reloads every record (after an update run).
@@ -162,7 +162,7 @@ final class Store {
         dataChanged()
     }
 
-    /// dataRevision++: recompute, then retry and sync scheduling (§1.3 #4).
+    /// dataRevision++: recompute, then retry and sync scheduling.
     private func dataChanged() {
         recompute()
         scheduleLimitsRetry()
@@ -189,7 +189,7 @@ final class Store {
         // [LOCAL PLUG-IN]: local-model lines join here before ordering.
         let lines = Agents.ordered(Agents.accountLines(subscribed), order: order)
         if lines != panelProviders {
-            // A new record clears an optimistic rename (§6.6).
+            // A new record clears an optimistic rename.
             for l in lines where renamedTo[l.lineId] != nil {
                 if let old = panelProviders.first(where: { $0.lineId == l.lineId }), old.account != l.account {
                     renamedTo[l.lineId] = nil
@@ -211,13 +211,13 @@ final class Store {
         reevaluateAlarm()
     }
 
-    /// The bar icon's urgent state against the live time (§9.2 #7).
+    /// The bar icon's urgent state against the live time.
     func reevaluateAlarm() {
         let a = Agents.alarming(panelProviders, nowMs: Date().timeIntervalSince1970 * 1000)
         if a != alarming { alarming = a; onAlarmChange(a) }
     }
 
-    // MARK: - Settings, order, default (§1.2, §1.7, §1.11)
+    // MARK: - Settings, order, default
 
     private func reloadSettings() {
         let raw = readJSON(Paths.settingsFile)
@@ -234,7 +234,7 @@ final class Store {
         dataChanged()
     }
 
-    /// `setProviderShown` (§1.2), on AgentBarCore's settings file.
+    /// `setProviderShown`, on AgentBarCore's settings file.
     func setProviderShown(_ id: String, _ shown: Bool) {
         let raw = readJSON(Paths.settingsFile)
         let enabledFalse = ((raw["providers"] as? [String: Any])?[id] as? [String: Any])?["enabled"] as? Bool == false
@@ -279,7 +279,7 @@ final class Store {
         }
     }
 
-    // MARK: - Refresh (§1.8)
+    // MARK: - Refresh
 
     enum UpdateKind: String { case normal, force, limits }
 
@@ -353,7 +353,7 @@ final class Store {
         }
     }
 
-    // MARK: - Sync (§1.10)
+    // MARK: - Sync
 
     func scheduleSync() {
         guard settings.syncConfigured else {
@@ -412,7 +412,7 @@ final class Store {
         if syncAgain { syncAgain = false; scheduleSync() }
     }
 
-    // MARK: - Derived panel predicates (§4.0)
+    // MARK: - Derived panel predicates
 
     var anySignedIn: Bool { addChecks.values.contains { $0 != "first" } }
     // [LOCAL PLUG-IN]: && !hasIndexLocalModel.
@@ -448,7 +448,7 @@ final class Store {
         return app
     }
 
-    // MARK: - Keys (§6.1–6.3)
+    // MARK: - Keys
 
     var keyRows: [[Stop]] {
         var s = KeyGridState()
@@ -537,7 +537,7 @@ final class Store {
         case (36, _), (76, _), (49, _): activate(keyTarget)
         case (51, _), (117, _), (_, "x"), (_, "X"): deleteSelected()
         case (_, "r"), (_, "R"): refreshAll()
-        case (48, _): return true   // Tab: no neighboring panel on macOS (§9.3 #16)
+        case (48, _): return true   // Tab: no neighboring panel on macOS
         default:
             if let n = Int(chars), (1...9).contains(n), indexShown, n <= providers.count {
                 cursor.pointerActive = false
@@ -559,7 +559,7 @@ final class Store {
         return true
     }
 
-    // MARK: - Activation (§6.4)
+    // MARK: - Activation
 
     func activate(_ stop: Stop?) {
         guard let stop else { refreshAll(); return }
@@ -586,7 +586,7 @@ final class Store {
         dialogSelection = 1
     }
 
-    // MARK: - Line actions (§6.6–6.8)
+    // MARK: - Line actions
 
     func makeDefault(_ line: Line) {
         let id = Agents.defaultId(line)
@@ -644,7 +644,7 @@ final class Store {
         setProviderShown(target.providerId, false)
     }
 
-    // MARK: - Reorder (§6.5)
+    // MARK: - Reorder
 
     func reorderProvider(_ dy: Int) {
         guard indexShown, renamingLineId == nil, dragIndex < 0 else { return }
@@ -695,7 +695,7 @@ final class Store {
 
     func cancelDrag() { endDrag(cancel: true) }
 
-    // MARK: - Adding (§4.6, §7.3)
+    // MARK: - Adding
 
     func addAccount() {
         add.stage = "pick"
@@ -731,7 +731,7 @@ final class Store {
         guard let tile = Catalog.choice(id) else { return }
         if let more = tile.more { add.more = more; add.stage = "more"; resetKeys(); return }
         if tile.opencode { closePanel(); Actions.run(Actions.Argv.otherOpenCodeProvider); return }
-        if tile.terminalLogin { return }   // Kimi: China only, dropped (§9.3 #17)
+        if tile.terminalLogin { return }   // Kimi: China only, dropped
         let pid = tile.signsInAs ?? id
         let state = addChecks[pid] ?? ""
         guard !state.isEmpty else { return }
@@ -813,7 +813,7 @@ final class Store {
         focusPasteToken += 1
     }
 
-    // MARK: - Open and close (§6.9)
+    // MARK: - Open and close
 
     func panelOpened() {
         isOpen = true
@@ -866,7 +866,7 @@ final class Store {
         }
     }
 
-    // MARK: - Phrase rotation (§4.1)
+    // MARK: - Phrase rotation
 
     func updatePhraseTimer() {
         let want = isOpen && summaryPhrases.count > 1 && indexShown

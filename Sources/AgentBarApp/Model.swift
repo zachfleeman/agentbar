@@ -1,12 +1,11 @@
 import Foundation
 
-// The usage record as the panel reads it (upstream Main.qml's
-// displayProvider normalizes the same fields, spec §1.4). Decoding is
+// The usage record as the panel reads it. Decoding is
 // lenient: a field of the wrong shape reads as empty, and one bad record
 // never costs the others.
 
 /// One `limits[]` entry, raw: the percent may be NaN or negative (the entry
-/// is then dropped when windows are built, §3.1) and `resetsAt` stays text.
+/// is then dropped when windows are built) and `resetsAt` stays text.
 struct LimitEntry: Hashable, Sendable {
     var label: String
     var title: String
@@ -68,7 +67,7 @@ struct DayCount: Hashable, Sendable {
     var messageCount: Int
 }
 
-/// The stat fields: from the record, or from the sync aggregate (§1.10)
+/// The stat fields: from the record, or from the sync aggregate
 /// when the agent is synced.
 struct UsageStats: Hashable, Sendable {
     var providerName = ""
@@ -197,7 +196,7 @@ func parseResetCredits(_ v: Any?) -> ResetCredits? {
     return ResetCredits(available: jsNumber(raw["available"]), nextExpiresAt: jsString(raw["nextExpiresAt"]))
 }
 
-/// `balanceValue` (§1.4).
+/// `balanceValue`.
 func parseBalance(_ v: Any?) -> Balance? {
     guard let raw = v as? [String: Any] else { return nil }
     let remaining = jsNumber(raw["remaining"])
@@ -210,7 +209,7 @@ func parseBalance(_ v: Any?) -> Balance? {
                    estimated: isTrue(raw["estimated"]))
 }
 
-/// `spendValue` (§1.4).
+/// `spendValue`.
 func parseSpend(_ v: Any?) -> Spend? {
     guard let raw = v as? [String: Any] else { return nil }
     let amount = jsNumber(raw["amount"])
@@ -287,7 +286,7 @@ extension UsageRecord {
     }
 }
 
-/// The parse with dedupe (§1.3): the record text minus its first
+/// The parse with dedupe: the record text minus its first
 /// `"updatedAt": "…"`, so a reload that changes only the stamp is ignored.
 func recordDedupeKey(_ text: String) -> String {
     guard let r = text.range(of: #""updatedAt"\s*:\s*"[^"]*""#, options: .regularExpression) else { return text }

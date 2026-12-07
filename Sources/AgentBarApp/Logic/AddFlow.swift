@@ -1,6 +1,6 @@
 import Foundation
 
-/// The add / sign-in follower's state (§4.6, §7.3), without the process:
+/// The add / sign-in follower's state, without the process:
 /// the store feeds it stdout lines and carries out the effects it returns.
 struct AddFlow: Equatable {
     /// "", pick, more, name, running, error.
