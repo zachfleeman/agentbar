@@ -7,6 +7,9 @@
 # a rename is that one line.
 # Signing: the "macwm local signing" identity if it's in the keychain, else
 # ad hoc. AGENTBAR_SIGN_IDENTITY overrides. AGENTBAR_SCRATCH sets the build dir.
+# AGENTBAR_UNIVERSAL=1 builds for Apple silicon and Intel; AGENTBAR_HARDENED=1
+# signs for distribution (hardened runtime + secure timestamp, as
+# notarization requires). scripts/release.sh sets both.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 NAME=$(sed -n 's/^ *static let name = "\(.*\)"$/\1/p' Sources/AgentBarApp/AppInfo.swift | head -1)
@@ -17,9 +20,12 @@ VERSION=${AGENTBAR_VERSION:-$(git describe --tags --abbrev=0 --match 'v[0-9]*' 2
 VERSION=${VERSION:-0.1.0}
 SCRATCH_OPTS=()
 [ -n "${AGENTBAR_SCRATCH:-}" ] && SCRATCH_OPTS=(--scratch-path "$AGENTBAR_SCRATCH")
-swift build -c release ${SCRATCH_OPTS[@]+"${SCRATCH_OPTS[@]}"} --product AgentBarApp
-swift build -c release ${SCRATCH_OPTS[@]+"${SCRATCH_OPTS[@]}"} --product agentbar
-BIN=$(swift build -c release ${SCRATCH_OPTS[@]+"${SCRATCH_OPTS[@]}"} --show-bin-path)
+ARCH_OPTS=()
+[ "${AGENTBAR_UNIVERSAL:-0}" = 1 ] && ARCH_OPTS=(--arch arm64 --arch x86_64)
+BUILD=(swift build -c release ${SCRATCH_OPTS[@]+"${SCRATCH_OPTS[@]}"} ${ARCH_OPTS[@]+"${ARCH_OPTS[@]}"})
+"${BUILD[@]}" --product AgentBarApp
+"${BUILD[@]}" --product agentbar
+BIN=$("${BUILD[@]}" --show-bin-path)
 
 APP="build/$NAME.app"
 rm -rf "$APP"
@@ -29,6 +35,7 @@ cp "$BIN/agentbar" "$APP/Contents/Resources/bin/agentbar"
 # SwiftPM names the resource bundle <package>_<target>.bundle.
 shopt -s nullglob
 for b in "$BIN"/*_AgentBarApp.bundle; do cp -R "$b" "$APP/Contents/Resources/"; done
+cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"   # scripts/make-icon.swift draws it
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -38,6 +45,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
     <key>CFBundleName</key><string>$NAME</string>
     <key>CFBundleDisplayName</key><string>$NAME</string>
     <key>CFBundleExecutable</key><string>$NAME</string>
+    <key>CFBundleIconFile</key><string>AppIcon</string>
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleShortVersionString</key><string>$VERSION</string>
     <key>CFBundleVersion</key><string>$(git rev-list --count HEAD 2>/dev/null || echo 1)</string>
@@ -51,8 +59,11 @@ identities=$(security find-identity -p codesigning)   # not piped into grep -q: 
 if [ -z "${AGENTBAR_SIGN_IDENTITY:-}" ] && [[ "$identities" == *'"macwm local signing"'* ]]; then
     AGENTBAR_SIGN_IDENTITY="macwm local signing"
 fi
+SIGN_OPTS=()
+[ "${AGENTBAR_HARDENED:-0}" = 1 ] && SIGN_OPTS=(--options runtime --timestamp)
+SIGN=(codesign --force --sign "${AGENTBAR_SIGN_IDENTITY:--}" ${SIGN_OPTS[@]+"${SIGN_OPTS[@]}"})
 # Nested code first, then the app.
-codesign --force --sign "${AGENTBAR_SIGN_IDENTITY:--}" --identifier "$BUNDLE_ID.cli" "$APP/Contents/Resources/bin/agentbar"
-for b in "$APP"/Contents/Resources/*.bundle; do codesign --force --sign "${AGENTBAR_SIGN_IDENTITY:--}" "$b"; done
-codesign --force --sign "${AGENTBAR_SIGN_IDENTITY:--}" --identifier "$BUNDLE_ID" "$APP"
+"${SIGN[@]}" --identifier "$BUNDLE_ID.cli" "$APP/Contents/Resources/bin/agentbar"
+for b in "$APP"/Contents/Resources/*.bundle; do "${SIGN[@]}" "$b"; done
+"${SIGN[@]}" --identifier "$BUNDLE_ID" "$APP"
 echo "built $APP $VERSION (signed: ${AGENTBAR_SIGN_IDENTITY:-ad hoc})"

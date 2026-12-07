@@ -6,11 +6,21 @@ history for Claude, Codex, Grok, Kimi, Cursor, Grok Bot, Copilot, Muse, Gemini
 (Antigravity), Devin, OpenCode, Z.ai, Ollama Cloud, MiniMax, OpenRouter and
 Synthetic.
 
+## Install
+
+```sh
+brew tap zachfleeman/agentbar https://github.com/zachfleeman/agentbar
+brew install --cask agentbar
+```
+
+Right-click the menu bar icon for Open at Login, Settings… and Quit.
+
 ## Build
 
 ```sh
 swift test
 scripts/bundle.sh          # builds build/AgentBar.app
+scripts/release.sh 0.1.0   # signed, notarized zip + Casks/agentbar.rb
 open build/AgentBar.app
 ```
 

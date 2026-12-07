@@ -1,4 +1,5 @@
 import AppKit
+import ServiceManagement
 import AgentBarCore
 import UserNotifications
 
@@ -88,6 +89,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(.separator())
         menu.addItem(item("Refresh") { [weak self] in self?.store.refreshAll() })
         menu.addItem(item("Settings…") { Self.openSettings() })
+        let login = item("Open at Login") { Self.toggleOpenAtLogin() }
+        login.state = SMAppService.mainApp.status == .enabled ? .on : .off
+        menu.addItem(login)
         menu.addItem(.separator())
         menu.addItem(item("Quit \(AppInfo.name)", key: "q") { NSApp.terminate(nil) })
         statusItem.menu = menu
@@ -103,6 +107,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         mi.target = target
         mi.representedObject = target   // keeps the target alive
         return mi
+    }
+
+    /// Register or unregister the app as a login item (System Settings ›
+    /// General › Login Items lists it either way the user changes it).
+    static func toggleOpenAtLogin() {
+        let service = SMAppService.mainApp
+        do {
+            if service.status == .enabled { try service.unregister() } else { try service.register() }
+        } catch {
+            NSLog("\(AppInfo.name): login item change failed: \(error.localizedDescription)")
+        }
     }
 
     /// Open the settings file, writing the defaults first if it's missing.
