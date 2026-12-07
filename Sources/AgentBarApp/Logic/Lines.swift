@@ -1,7 +1,7 @@
 import Foundation
 
 /// A display provider, and after `accountLines` one line of
-/// the panel. Stat fields come from the sync aggregate when synced.
+/// the panel.
 struct Line: Hashable, Sendable, Identifiable {
     var providerId: String
     var providerName: String
@@ -19,8 +19,6 @@ struct Line: Hashable, Sendable, Identifiable {
     var balance: Balance?
     var spend: Spend?
     var stats: UsageStats
-    var syncEnabled: Bool
-    var syncDeviceCount: Int
     /// Set on split account lines: "<provider>/<email-or-id>".
     var splitLineId: String?
     var account: AccountInfo?
@@ -34,11 +32,10 @@ struct Line: Hashable, Sendable, Identifiable {
         return providerName + " " + (account.label.isEmpty ? account.id : account.label)
     }
 
-    /// displayProvider(record, stats).
-    init(record r: UsageRecord, synced: UsageStats?, aggregateDeviceCount: Int) {
+    init(record r: UsageRecord) {
         providerId = r.id
         providerName = r.name
-        ready = r.ready || synced != nil
+        ready = r.ready
         usageStatusText = r.usageStatusText
         authHelpText = r.authHelpText
         limits = r.limits
@@ -51,20 +48,7 @@ struct Line: Hashable, Sendable, Identifiable {
         resetCredits = r.resetCredits
         balance = r.balance
         spend = r.spend
-        stats = synced ?? r.stats
-        syncEnabled = synced != nil
-        syncDeviceCount = synced.map { $0.deviceCount > 0 ? $0.deviceCount : aggregateDeviceCount } ?? 0
-    }
-
-    /// An aggregate-only provider (synced from another machine, no local
-    /// record): no limits, balance or spend.
-    init(syncedOnly id: String, stats: UsageStats, aggregateDeviceCount: Int) {
-        var r = UsageRecord(id: id, name: stats.providerName.isEmpty ? id : stats.providerName, ready: false,
-                            tierLabel: "", accountName: "", usageStatusText: "", authHelpText: "", limits: [],
-                            limitsStale: false, limitsFetchedAt: 0, retryAdvised: false, balance: nil, spend: nil,
-                            accounts: [], switchThreshold: 95, resetCredits: nil, stats: UsageStats())
-        r.stats.providerName = r.name
-        self.init(record: r, synced: stats, aggregateDeviceCount: aggregateDeviceCount)
+        stats = r.stats
     }
 }
 
@@ -244,15 +228,6 @@ enum Agents {
             let from = min(0.8, (r.switchThreshold - 15) / 100)
             return r.limits.contains { $0.percent >= from }
         }
-    }
-
-    static func footerText(syncStatus: String, enabled: [Line]) -> String {
-        if !syncStatus.isEmpty { return syncStatus }
-        if let p = enabled.first(where: { $0.syncEnabled && $0.syncDeviceCount > 0 }) {
-            let n = Double(p.syncDeviceCount)
-            return Fmt.plural(n, "Merged from %1 device", "Merged from %1 devices", Fmt.number(n))
-        }
-        return ""
     }
 
     /// The hero's rotating phrases over the enabled providers.

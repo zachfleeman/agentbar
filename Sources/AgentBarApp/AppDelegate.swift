@@ -3,7 +3,7 @@ import ServiceManagement
 import AgentBarCore
 import UserNotifications
 
-/// The status item, the panel, and the IPC channel.
+/// The status item and the panel.
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let store = Store()
@@ -31,9 +31,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             center.setNotificationCategories([UNNotificationCategory(identifier: SystemNotifier.actionCategory, actions: [],
                                                                      intentIdentifiers: [])])
         }
-        DistributedNotificationCenter.default().addObserver(self, selector: #selector(ipc(_:)),
-                                                            name: Notification.Name(AppInfo.ipcNotification), object: nil,
-                                                            suspensionBehavior: .deliverImmediately)
     }
 
     /// The robot glyph: a template normally, systemRed when alarming.
@@ -142,30 +139,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 if let data { try? data.write(to: URL(fileURLWithPath: path)) }
                 NSApp.terminate(nil)
             }
-        }
-    }
-
-    // MARK: - IPC
-
-    /// `dev.agentbar.panel` with userInfo `action`: open, close, toggle,
-    /// refresh, show (with `agent`: showAgent, `shown` "true"/"false"),
-    /// hide. Without `agent`, show = open and hide = close.
-    @objc private func ipc(_ note: Notification) {
-        let info = note.userInfo ?? [:]
-        let action = info["action"] as? String ?? ""
-        let agent = (info["agent"] as? String ?? "").trimmingCharacters(in: .whitespaces)
-        switch action {
-        case "open": panel.open(anchor: anchor)
-        case "close": panel.close()
-        case "toggle": panel.toggle(anchor: anchor)
-        case "refresh": store.refreshAll()
-        case "show" where !agent.isEmpty:
-            let shown = (info["shown"] as? String).map { $0 != "false" } ?? (info["shown"] as? Bool ?? true)
-            store.setProviderShown(agent, shown)
-        case "show": panel.open(anchor: anchor)
-        case "hide" where !agent.isEmpty: store.setProviderShown(agent, false)
-        case "hide": panel.close()
-        default: NSLog("\(AppInfo.name): unknown IPC action \(action)")
         }
     }
 }

@@ -39,11 +39,6 @@ struct PanelContent: View {
             HeroView(store: store).id("top")
             if !store.indexShown { AddView(store: store) }
             if store.indexShown { LinesView(store: store) }
-            if !store.footerText.isEmpty {
-                Text(store.footerText).font(Theme.font(Theme.caption)).foregroundStyle(Theme.dim)
-                    .lineLimit(1).truncationMode(.tail).padding(.top, 2)
-                    .frame(maxWidth: .infinity, alignment: .center)
-            }
         }
         .frame(width: Theme.contentWidth, alignment: .leading)
         .padding(Theme.padding)

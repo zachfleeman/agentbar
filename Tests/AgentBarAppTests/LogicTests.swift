@@ -2,7 +2,7 @@ import XCTest
 @testable import AgentBarApp
 
 private func rec(_ json: [String: Any]) -> UsageRecord { UsageRecord(json: json)! }
-private func line(_ json: [String: Any]) -> Line { Line(record: rec(json), synced: nil, aggregateDeviceCount: 0) }
+private func line(_ json: [String: Any]) -> Line { Line(record: rec(json)) }
 private func entry(_ label: String, _ percent: Double, title: String = "", resetsAt: String = "") -> LimitEntry {
     LimitEntry(label: label, title: title, percent: percent, resetsAt: resetsAt)
 }
@@ -219,73 +219,6 @@ final class LinesTests: XCTestCase {
         let a = #"{"id":"x","updatedAt": "2026-01-01T00:00:00Z","n":1}"#
         let b = #"{"id":"x","updatedAt": "2026-01-02T00:00:00Z","n":1}"#
         XCTAssertEqual(recordDedupeKey(a), recordDedupeKey(b))
-    }
-}
-
-final class SyncTests: XCTestCase {
-    let host = { "My Mac.local" }
-
-    func testPaths() {
-        XCTAssertEqual(Sync.expandPath("~/s", home: "/h"), "/h/s")
-        XCTAssertEqual(Sync.expandPath("$HOME/s", home: "/h"), "/h/s")
-        XCTAssertEqual(Sync.expandPath("rel", home: "/h"), "/h/rel")
-        XCTAssertEqual(Sync.expandPath(" /abs ", home: "/h"), "/abs")
-        XCTAssertEqual(Sync.safeDeviceId("", hostName: host), "My-Mac.local")
-        XCTAssertEqual(Sync.safeDeviceId("..__", hostName: host), "device")
-        XCTAssertEqual(Sync.safeSnapshotFileName("", "", hostName: host), "My-Mac.local.json")
-        XCTAssertEqual(Sync.safeSnapshotFileName("/x/y/laptop", "", hostName: host), "laptop.json")
-        XCTAssertEqual(Sync.safeSnapshotFileName(String(repeating: "a", count: 120), "", hostName: host).count, 100)
-        var s = PanelSettings()
-        s.syncDir = "~/sync"
-        XCTAssertEqual(Sync.target(s, home: "/h", hostName: host), Sync.Target(path: "/h/sync/My-Mac.local.json", fileName: "My-Mac.local.json", deviceId: "My-Mac.local"))
-    }
-
-    func testSettings() {
-        let s = PanelSettings(raw: ["refreshIntervalSec": 5, "syncEnabled": "Yes", "syncDir": " d ",
-                                    "providers": ["codex": ["enabled": false], "zai": ["enabled": true]], "hidden": ["grok"]])
-        XCTAssertEqual(s.refreshIntervalSec, 30)
-        XCTAssertTrue(s.syncConfigured)
-        XCTAssertFalse(s.enabled("codex"))
-        XCTAssertFalse(s.enabled("grok"))
-        XCTAssertTrue(s.enabled("zai"))
-        XCTAssertFalse(PanelSettings(raw: ["syncMode": "Off", "syncEnabled": true]).syncOn)
-    }
-
-    func testAggregate() {
-        let today = Fmt.ymd(Date())
-        let a: [String: Any] = ["deviceId": "a", "providers": [
-            "claude": ["providerName": "Claude", "todayPrompts": 2, "totalSessions": 1, "activeDates": ["2026-01-01"], "activeDays": 1,
-                       "recentDays": [["date": today, "messageCount": 100], ["date": "1999-01-01", "messageCount": 5]],
-                       "modelUsage": ["m": ["inputTokens": 1]]],
-            "codex": ["scope": "account", "todayPrompts": 5],
-        ]]
-        let b: [String: Any] = ["deviceId": "b", "providers": [
-            "claude": ["todayPrompts": 3, "activeDates": ["2026-01-02", "2026-01-01"], "hasPromptStats": false,
-                       "recentDays": [["date": today, "messageCount": 50]], "modelUsage": ["m": ["inputTokens": 2]]],
-            "codex": ["scope": "account", "todayPrompts": 7],
-        ]]
-        let agg = Sync.aggregate([a, b], now: Date(), hostName: host)
-        XCTAssertEqual(agg.deviceCount, 2)
-        let c = agg.providers["claude"]!
-        XCTAssertEqual(c.todayPrompts, 5)
-        XCTAssertEqual(c.activeDays, 2)
-        XCTAssertEqual(c.recentDays.count, 7)
-        XCTAssertEqual(c.recentDays.last, DayCount(date: today, messageCount: 150))
-        XCTAssertEqual(c.modelUsage["m"]?.inputTokens, 3)
-        XCTAssertEqual(c.providerName, "Claude")
-        XCTAssertTrue(c.hasPromptStats)
-        XCTAssertTrue(c.ready)
-        XCTAssertEqual(c.deviceCount, 2)
-        XCTAssertEqual(agg.providers["codex"]!.todayPrompts, 7)
-    }
-
-    func testSnapshotRoundTrip() {
-        let r = rec(["id": "codex", "name": "Codex", "ready": true, "todayPrompts": 4, "scope": "account"] as [String: Any])
-        let snap = Sync.localSnapshot([r], enabled: { _ in true }, deviceId: "me", now: Date())
-        XCTAssertTrue(JSONSerialization.isValidJSONObject(snap))
-        let agg = Sync.aggregate([snap], now: Date(), hostName: host)
-        XCTAssertEqual(agg.providers["codex"]?.todayPrompts, 4)
-        XCTAssertTrue(Sync.localSnapshot([r], enabled: { _ in false }, deviceId: "me", now: Date())["providers"].map { ($0 as! [String: Any]).isEmpty } ?? false)
     }
 }
 

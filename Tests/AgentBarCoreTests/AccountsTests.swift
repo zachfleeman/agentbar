@@ -571,3 +571,24 @@ final class AccountsCommandsTests: AccountsTestCase {
         XCTAssertFalse(Settings.load().hidden.contains("codex"))
     }
 }
+
+final class SettingsTests: AccountsTestCase {
+    func write(_ raw: String) throws {
+        Paths.ensure(Paths.settingsFile.deletingLastPathComponent())
+        try Data(raw.utf8).write(to: Paths.settingsFile)
+    }
+
+    func testRefreshClampedAndProvidersShown() throws {
+        try write(#"{"refreshIntervalSec": 5, "providers": {"codex": {"enabled": false}, "zai": {"enabled": true}, "grok": {"enabled": 0}}, "hidden": ["cursor"]}"#)
+        let s = Settings.load()
+        XCTAssertEqual(s.refreshIntervalSec, 30)
+        XCTAssertFalse(s.enabled("codex"))
+        XCTAssertFalse(s.enabled("cursor"))
+        XCTAssertTrue(s.enabled("zai"))
+        XCTAssertTrue(s.enabled("grok"))   // only a JSON false disables
+        try write(#"{"refreshIntervalSec": 99999}"#)
+        XCTAssertEqual(Settings.load().refreshIntervalSec, 3600)
+        try write("{}")
+        XCTAssertEqual(Settings.load().refreshIntervalSec, 900)
+    }
+}

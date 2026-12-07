@@ -10,12 +10,10 @@ public protocol Collector: Sendable {
 
 // MARK: - Settings (~/.config/agentbar/settings.json)
 
-public struct Settings: Sendable {
+public struct Settings: Equatable, Sendable {
+    /// Seconds between refreshes, 30…3600.
     public var refreshIntervalSec: Int = 900
-    public var syncMode: Bool = false
-    public var syncDir: String = ""
-    public var syncFileName: String = ""
-    public var syncDeviceId: String = ""
+    /// `providers.<id>.enabled` set to false.
     public var disabled: Set<String> = []
     /// Agents hidden by deleting their line (`agentbar account remove`), shown
     /// again by signing in.
@@ -28,15 +26,17 @@ public struct Settings: Sendable {
         let raw = readJSON(Paths.settingsFile)
         var s = Settings()
         if raw["refreshIntervalSec"] != nil { s.refreshIntervalSec = max(30, min(3600, number(raw["refreshIntervalSec"]))) }
-        s.syncMode = str(raw["syncMode"]).lowercased() == "on" || (raw["syncMode"] as? Bool ?? false)
-        s.syncDir = str(raw["syncDir"])
-        s.syncFileName = str(raw["syncFileName"])
-        s.syncDeviceId = str(raw["syncDeviceId"])
         s.terminal = str(raw["terminal"])
-        for (id, value) in obj(raw["providers"]) where obj(value)["enabled"] as? Bool == false { s.disabled.insert(id) }
+        for (id, value) in obj(raw["providers"]) {
+            let enabled = obj(value)["enabled"]
+            if isJSONBool(enabled), !(enabled as! NSNumber).boolValue { s.disabled.insert(id) }
+        }
         s.hidden = Set(arr(raw["hidden"]).map(str).filter { !$0.isEmpty })
         return s
     }
+
+    /// Shown in the panel: neither disabled nor hidden.
+    public func enabled(_ id: String) -> Bool { !disabled.contains(id) && !hidden.contains(id) }
 
     /// Change one key of the settings file in place, keeping the rest.
     public static func update(_ change: (inout JSONObject) -> Void) {

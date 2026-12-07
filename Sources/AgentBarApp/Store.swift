@@ -3,7 +3,6 @@ import Foundation
 import AgentBarCollectors
 import AgentBarCore
 import Observation
-import SystemConfiguration
 
 /// The panel's data and state. All
 /// decisions are in the pure files under Logic/; this wires them to files,
@@ -15,11 +14,9 @@ final class Store {
     private(set) var records: [String: UsageRecord] = [:]
     @ObservationIgnored private var recordKeys: [String: String] = [:]
     @ObservationIgnored private var recordIds: [String] = []
-    private(set) var settings = PanelSettings()
+    private(set) var settings = Settings()
     private(set) var order: [String] = []
     private(set) var defaultAgent = ""
-    private(set) var aggregate: SyncAggregate?
-    private(set) var syncStatus = ""
     /// The panel clock: countdowns read this, not the live time.
     var nowMs = Date().timeIntervalSince1970 * 1000
 
@@ -76,16 +73,8 @@ final class Store {
     @ObservationIgnored private var clockTimer: Timer?
     @ObservationIgnored private var phraseTimer: Timer?
     @ObservationIgnored private var minuteTimer: Timer?
-    @ObservationIgnored private var syncTimer: Timer?
-    @ObservationIgnored private var syncRunning = false
-    @ObservationIgnored private var syncAgain = false
     @ObservationIgnored private var follower: Actions.Follower?
     @ObservationIgnored private var desktopCache: [String: Actions.DesktopApp?] = [:]
-
-    nonisolated static let hostName: String = {
-        if let name = SCDynamicStoreCopyLocalHostName(nil) as String?, !name.isEmpty { return name }
-        return ProcessInfo.processInfo.hostName
-    }()
 
     // MARK: - Start
 
@@ -100,7 +89,6 @@ final class Store {
                                       Actions.defaultAgentFile.deletingLastPathComponent().path]) { [weak self] paths in
             self?.filesChanged(paths)
         }
-        if settings.syncConfigured { scheduleSync() }
         armMainTimer(fireNow: true)
         minuteTimer = Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.reevaluateAlarm() }
@@ -160,27 +148,19 @@ final class Store {
         dataChanged()
     }
 
-    /// dataRevision++: recompute, then retry and sync scheduling.
+    /// dataRevision++: recompute, then retry scheduling.
     private func dataChanged() {
         recompute()
         scheduleLimitsRetry()
-        scheduleSync()
     }
 
     func recompute() {
-        let agg = settings.syncConfigured ? aggregate : nil
         var enabled: [Line] = []
         // Records in id order (a stable "original index" for ordering).
         for id in records.keys.sorted() {
             guard let r = records[id], settings.enabled(id) else { continue }
-            let l = Line(record: r, synced: agg?.providers[id], aggregateDeviceCount: agg?.deviceCount ?? 0)
+            let l = Line(record: r)
             if Agents.hasData(l) { enabled.append(l) }
-        }
-        if let agg {
-            for id in agg.providers.keys.sorted() where records[id] == nil && settings.enabled(id) {
-                let l = Line(syncedOnly: id, stats: agg.providers[id]!, aggregateDeviceCount: agg.deviceCount)
-                if Agents.hasData(l) { enabled.append(l) }
-            }
         }
         enabledProviders = Agents.ordered(enabled, order: order)
         let subscribed = enabledProviders.filter(Agents.hasSubscription)
@@ -217,16 +197,9 @@ final class Store {
     // MARK: - Settings, order, default
 
     private func reloadSettings() {
-        let raw = readJSON(Paths.settingsFile)
-        let next = PanelSettings(raw: raw)
+        let next = Settings.load()
         guard next != settings else { return }
-        let syncWas = settings.syncConfigured
         settings = next
-        if syncWas && !next.syncConfigured {
-            syncTimer?.invalidate()
-            aggregate = nil
-            syncStatus = ""
-        }
         armMainTimer(fireNow: false)
         dataChanged()
     }
@@ -317,7 +290,6 @@ final class Store {
             MainActor.assumeIsolated {
                 guard let self else { return }
                 self.scheduleLimitsRetry()
-                self.scheduleSync()
                 if !self.pendingKind.isEmpty, let k = UpdateKind(rawValue: self.pendingKind) {
                     self.pendingKind = ""
                     self.runUpdate(k)
@@ -327,7 +299,7 @@ final class Store {
     }
 
     private func armMainTimer(fireNow: Bool) {
-        let interval = nearLimit ? min(180, settings.refreshIntervalSec) : settings.refreshIntervalSec
+        let interval = Double(nearLimit ? min(180, settings.refreshIntervalSec) : settings.refreshIntervalSec)
         if !fireNow && mainTimer != nil && interval == mainTimerInterval { return }
         mainTimer?.invalidate()
         mainTimerInterval = interval
@@ -348,65 +320,6 @@ final class Store {
         retryTimer = Timer.scheduledTimer(withTimeInterval: 30, repeats: false) { [weak self] _ in
             MainActor.assumeIsolated { self?.runUpdate(.limits, ids: ids) }
         }
-    }
-
-    // MARK: - Sync
-
-    func scheduleSync() {
-        guard settings.syncConfigured else {
-            if aggregate != nil || !syncStatus.isEmpty { aggregate = nil; syncStatus = ""; recompute() }
-            return
-        }
-        syncTimer?.invalidate()
-        syncTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: false) { [weak self] _ in
-            MainActor.assumeIsolated { self?.runSync() }
-        }
-    }
-
-    private func runSync() {
-        guard settings.syncConfigured else { return }
-        if syncRunning { syncAgain = true; return }
-        syncRunning = true
-        let target = Sync.target(settings, home: Paths.home.path, hostName: { Store.hostName })
-        let snapshot = Sync.localSnapshot(records.keys.sorted().compactMap { records[$0] }, enabled: settings.enabled,
-                                          deviceId: target.deviceId, now: Date())
-        var data = (try? JSONSerialization.data(withJSONObject: snapshot, options: [.prettyPrinted, .sortedKeys])) ?? Data()
-        data.append(0x0A)
-        let payload = data
-        Task.detached {
-            let result = Store.syncFiles(target: target, snapshot: payload)
-            await MainActor.run { self.finishSync(result) }
-        }
-    }
-
-    private nonisolated static func syncFiles(target: Sync.Target, snapshot: Data) -> Result<SyncAggregate, SyncError> {
-        let dir = URL(fileURLWithPath: target.path).deletingLastPathComponent()
-        do { try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true) } catch { return .failure(.mkdir) }
-        try? writeAtomically(URL(fileURLWithPath: target.path), snapshot)
-        guard let names = try? FileManager.default.contentsOfDirectory(atPath: dir.path) else { return .failure(.scan) }
-        var snaps: [[String: Any]] = []
-        for name in names.sorted() where name.hasSuffix(".json") {
-            let url = dir.appendingPathComponent(name)
-            guard Paths.isFile(url), let d = try? Data(contentsOf: url),
-                  let o = (try? JSONSerialization.jsonObject(with: d)) as? [String: Any], o["providers"] != nil else { continue }
-            snaps.append(o)
-        }
-        return .success(Sync.aggregate(snaps, now: Date(), hostName: { Store.hostName }))
-    }
-
-    enum SyncError: Error { case mkdir, scan }
-
-    private func finishSync(_ result: Result<SyncAggregate, SyncError>) {
-        syncRunning = false
-        switch result {
-        case .success(let agg):
-            syncStatus = ""
-            if agg != aggregate { aggregate = agg; recompute() }
-        case .failure(let e):
-            syncStatus = e == .mkdir ? "Usage sync mkdir failed" : "Usage sync scan failed"
-            recompute()
-        }
-        if syncAgain { syncAgain = false; scheduleSync() }
     }
 
     // MARK: - Derived panel predicates
@@ -435,7 +348,6 @@ final class Store {
         return shownPhrase.isEmpty ? "No usage yet" : shownPhrase
     }
 
-    var footerText: String { Agents.footerText(syncStatus: syncStatus, enabled: enabledProviders) }
 
     func desktop(_ line: Line) -> Actions.DesktopApp? {
         if let cached = desktopCache[line.providerId] { return cached }

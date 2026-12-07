@@ -67,14 +67,12 @@ struct DayCount: Hashable, Sendable {
     var messageCount: Int
 }
 
-/// The stat fields: from the record, or from the sync aggregate
-/// when the agent is synced.
+/// The stat fields of a record.
 struct UsageStats: Hashable, Sendable {
     var providerName = ""
     var ready = false
     var hasLocalStats = true
     var hasPromptStats = true
-    var scope = "device"
     var todayPrompts = 0
     var todaySessions = 0
     var todayTotalTokens = 0
@@ -85,8 +83,6 @@ struct UsageStats: Hashable, Sendable {
     var activeDays = 0
     var activeDates: [String] = []
     var modelUsage: [String: ModelBucket] = [:]
-    /// Aggregate only.
-    var deviceCount = 0
 }
 
 struct UsageRecord: Hashable, Sendable, Identifiable {
@@ -221,14 +217,13 @@ func parseSpend(_ v: Any?) -> Spend? {
                  days: days, through: jsString(raw["through"]), utc: isTrue(raw["utc"]), estimated: isTrue(raw["estimated"]))
 }
 
-/// The stat fields of a record or a snapshot provider entry.
+/// The stat fields of a record.
 func parseStats(_ json: [String: Any]) -> UsageStats {
     var s = UsageStats()
     s.providerName = jsString(json["providerName"])
     s.ready = isTrue(json["ready"])
     s.hasLocalStats = notFalse(json["hasLocalStats"])
     s.hasPromptStats = notFalse(json["hasPromptStats"])
-    s.scope = jsString(json["scope"]).isEmpty ? "device" : jsString(json["scope"])
     s.todayPrompts = jsNum(json["todayPrompts"])
     s.todaySessions = jsNum(json["todaySessions"])
     s.todayTotalTokens = jsNum(json["todayTotalTokens"])
@@ -246,7 +241,6 @@ func parseStats(_ json: [String: Any]) -> UsageStats {
                            cacheReadInputTokens: jsNum(m["cacheReadInputTokens"]),
                            cacheCreationInputTokens: jsNum(m["cacheCreationInputTokens"]))
     }
-    s.deviceCount = jsNum(json["deviceCount"])
     return s
 }
 
