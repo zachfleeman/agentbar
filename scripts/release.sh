@@ -42,7 +42,13 @@ ZIP=dist/AgentBar-$VERSION.zip
 rm -f "$ZIP"
 ditto -c -k --keepParent "$APP" "$ZIP"
 if [ "${AGENTBAR_SKIP_NOTARIZE:-0}" != 1 ]; then
-    xcrun notarytool submit "$ZIP" --keychain-profile "$PROFILE" --wait
+    # An upload that times out (abortedUpload) leaves a submission Apple never
+    # finishes; try again, up to three times.
+    for attempt in 1 2 3; do
+        xcrun notarytool submit "$ZIP" --keychain-profile "$PROFILE" --wait && break
+        [ "$attempt" = 3 ] && { echo "notarization upload failed 3 times"; exit 1; }
+        echo "upload failed; retrying ($attempt/3)"; sleep 20
+    done
     xcrun stapler staple "$APP"
     spctl --assess --type execute --verbose=2 "$APP"
     rm -f "$ZIP"
