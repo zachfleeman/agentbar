@@ -63,7 +63,7 @@ struct ModelBucket: Hashable, Sendable {
 
 struct DayCount: Hashable, Sendable {
     var date: String
-    /// Upstream's name; it holds tokens.
+    /// Despite the name, it holds tokens.
     var messageCount: Int
 }
 

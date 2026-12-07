@@ -38,8 +38,8 @@ public protocol ProcessProbe: AnyObject {
     func startStamp(_ pid: Int32) -> String
 }
 
-/// The upstream reads /proc/<pid>/environ; macOS hands a process's own
-/// user the same through sysctl KERN_PROCARGS2.
+/// A process's environment, read through sysctl KERN_PROCARGS2 (macOS hands
+/// it to the process's own user).
 public final class SystemProcessProbe: ProcessProbe {
     public init() {}
 

@@ -2,7 +2,7 @@ import CryptoKit
 import Foundation
 
 // Codex rollouts under $CODEX_HOME/sessions (last 30 days), shared by every
-// collector Codex can be routed to. Port of collectors.py codex_* (~2344-3040).
+// collector Codex can be routed to.
 //
 // Codex CLI fronts any OpenAI-compatible backend: the built-in `openai`
 // provider, `--oss`'s local daemon, or a custom model_provider in
@@ -19,13 +19,12 @@ public enum Codex {
 
     /// Per-file totals of Codex rollouts survive between runs, so a rescan only
     /// reads the files that changed. Bumping it retires every older record
-    /// (upstream's history: 2 dropped totals cached while an untrusted time
+    /// (history: 2 dropped totals cached while an untrusted time
     /// counted on the file's day, 3 every request counted as a prompt, 4 the
     /// responses only token_usage_record lines name, 5 records with no session,
     /// 6 built-in rollouts left unread silently, 7 a switched-to model's first
     /// requests booked to the model before it, 8 no turns read from a rollout
-    /// naming no session_meta). AgentBar's cache is its own file, never
-    /// upstream's, so it starts at upstream's current version.
+    /// naming no session_meta).
     public static let rolloutSchema = 8
 
     static let markers = [
@@ -179,8 +178,8 @@ public enum Codex {
         return hasher.finalize().map { String(format: "%02x", $0) }.joined()
     }
 
-    /// A response's identity in the resume state. Upstream hashes it with
-    /// blake2b; any stable hash does, since only this cache reads it back.
+    /// A response's identity in the resume state. Any stable hash does,
+    /// since only this cache reads it back.
     static func responseKey(_ id: String, _ counts: [Int]) -> String {
         let text = "[" + ([jsonString(id)] + counts.map(String.init)).joined(separator: ", ") + "]"
         return sha256Hex(text, prefix: 16)
@@ -271,7 +270,7 @@ public enum Codex {
     /// is read whole next time.
     ///
     /// Compressed rollouts (.jsonl.zst): Foundation has no zstd, so they read
-    /// as upstream reads them on a Python without zstd support: a failed read
+    /// as a failed read
     /// (mtime nil), which leaves the scan incomplete.
     static func readRollout(_ path: URL, mtime: Double, size: Int, previous: Record? = nil, native: Bool = false) -> Record {
         let pathString = path.path
@@ -853,7 +852,7 @@ public enum Codex {
     }
 }
 
-// MARK: - Python truthiness, for reading untrusted values as upstream does
+// MARK: - Truthiness, for reading loosely typed values
 
 /// Python's bool(value) for a parsed JSON value.
 func truthy(_ value: Any?) -> Bool {
@@ -871,8 +870,8 @@ func truthy(_ value: Any?) -> Bool {
 
 /// Just enough TOML for Codex's config: tables, dotted and quoted keys,
 /// every string form, numbers, booleans, dates (kept as text), arrays and
-/// inline tables. Anything it can't read makes the whole file nil, as
-/// tomllib's decode error makes upstream read the file as {}.
+/// inline tables. Anything it can't read makes the whole file nil (read as
+/// an empty config).
 public enum MiniTOML {
     public static func parse(_ text: String) -> JSONObject? {
         var p = Parser(Array(text.unicodeScalars))

@@ -164,7 +164,7 @@ public struct CodexCollector: Collector {
             let entries = buckets.compactMap { key, value in (value as? JSONObject).map { (key, $0) } }
             if !entries.isEmpty {
                 // Keep the subscription's general limits and plan ahead of model
-                // limits (a stable sort, as upstream's, by the server's order;
+                // limits (a stable sort by the server's order;
                 // JSON objects carry none here, so ties go by id).
                 return entries.sorted { a, b in
                     let ka = a.0 != "codex", kb = b.0 != "codex"
@@ -329,7 +329,7 @@ public struct CodexCollector: Collector {
     // MARK: - Sign-in
 
     /// The credentials store config.toml names, or nil when the config can't
-    /// be read (`fileStore` then says what upstream's except branch returns).
+    /// be read (`fileStore` then says what to assume).
     static func fileStore(_ home: URL) -> Bool? {
         guard let config = Codex.loadConfig(home.appendingPathComponent("config.toml")) else { return nil }
         let store = config["cli_auth_credentials_store"]

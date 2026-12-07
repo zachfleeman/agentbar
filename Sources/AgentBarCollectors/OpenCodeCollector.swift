@@ -96,7 +96,7 @@ private func piAgentDir() -> URL {
 //
 // OpenCode.credentialKey(_:) gives one key per integration; this reads every
 // active row of both, Go first and newest first, and the Console OAuth
-// session with its workspace, as upstream does.
+// session with its workspace.
 private func readStoreCredentials(_ db: URL) -> ([String], Credential?) {
     var keys: [String] = []
     var console: Credential?

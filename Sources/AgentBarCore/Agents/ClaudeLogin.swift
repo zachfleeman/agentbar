@@ -3,8 +3,8 @@ import Foundation
 
 // Where a Claude Code login lives on macOS.
 //
-// Upstream moves `<home>/.credentials.json` between homes. On a Mac Claude
-// Code keeps that same JSON in the login Keychain instead (falling back to
+// Switching accounts moves a home's login. On a Mac Claude Code keeps its
+// `.credentials.json` JSON in the login Keychain instead (falling back to
 // the file only when the Keychain can't be used), as a generic password:
 //
 //   account  $USER

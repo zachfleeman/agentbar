@@ -334,7 +334,7 @@ public struct ClaudeCollector: Collector {
         var refreshExpiresAtMs = 0
     }
 
-    /// The default config home, ~/.claude, as upstream's expand_path reads it.
+    /// The default config home, ~/.claude, expanded and resolved.
     static var defaultHome: URL { expandPath("~/.claude") }
 
     static func expandPath(_ value: String) -> URL { Paths.expand(value).resolvingSymlinksInPath() }

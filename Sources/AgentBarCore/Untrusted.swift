@@ -1,7 +1,6 @@
 import Foundation
 
-// Reading untrusted values the same way everywhere (collectors.py's obj,
-// number, token_count, dollars, usage_tokens, finite, stamp). Anything read
+// Reading untrusted values the same way everywhere. Anything read
 // from disk or the network goes through these: a value of the wrong shape
 // reads as nothing, never a crash.
 

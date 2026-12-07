@@ -3,7 +3,7 @@ import XCTest
 @testable import AgentBarCollectors
 @testable import AgentBarCore
 
-// Port of upstream test/agent-usage-agy-test.sh, plus local stats and the
+// The agy collector's cases, plus local stats and the
 // macOS browser shim.
 final class AgyTests: XCTestCase {
     typealias S = SandboxKMAO

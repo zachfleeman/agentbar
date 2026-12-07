@@ -101,8 +101,8 @@ enum Catalog {
         AddEntry(providerId: "synthetic", providerName: "Synthetic", group: "moreSubscriptions"),
         AddEntry(providerId: "zai", providerName: "Z.ai", group: "moreSubscriptions"),
         AddEntry(providerId: "deepseek", providerName: "DeepSeek", group: "moreProviders"),
-        // Kimi is China only upstream (group ""): kept so supportsSignIn
-        // matches, never shown.
+        // Kimi has no tile of its own: kept so supportsSignIn matches,
+        // never shown.
         AddEntry(providerId: "kimi", providerName: "Kimi", group: "", limitsElsewhere: true, terminalLogin: true),
     ]
 

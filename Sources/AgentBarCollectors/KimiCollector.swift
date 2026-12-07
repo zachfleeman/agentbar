@@ -5,8 +5,8 @@ import AgentBarCore
 // display-ready JSON record.
 //
 // This is the one collector that refreshes a sign-in: Kimi's OAuth access
-// token is short-lived, and the CLI's own refresh lock is honored exactly as
-// upstream does it (flock on the legacy kimi-cli's lock file, or Kimi 2.x's
+// token is short-lived, and the CLI's own refresh lock is honored exactly
+// (flock on the legacy kimi-cli's lock file, or Kimi 2.x's
 // proper-lockfile directory lease, renewed every second), and the credential
 // file is rewritten private from its first byte and replaced atomically.
 
@@ -93,8 +93,7 @@ private func trustedURL(_ url: String) throws(KimiError) -> (String, Bool) {
 
 // MARK: - Kimi auth
 
-/// Where this run finds Kimi's sign-in: fixed for the run, as upstream's
-/// module-level CREDENTIALS_DIR is.
+/// Where this run finds Kimi's sign-in: fixed for the run.
 private struct KimiStore {
     let dir: URL
     var path: URL { dir.appendingPathComponent("kimi-code.json") }

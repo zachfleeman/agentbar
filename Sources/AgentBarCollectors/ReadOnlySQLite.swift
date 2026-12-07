@@ -2,11 +2,10 @@ import Foundation
 import AgentBarCore
 import SQLite3
 
-/// An agent's SQLite store opened read-only, as upstream opens them
-/// (`file:…?mode=ro`, `PRAGMA query_only`): the agent may be writing it right
+/// An agent's SQLite store opened read-only (`file:…?mode=ro`, `PRAGMA query_only`): the agent may be writing it right
 /// now, so no `immutable=1`, and a live database with an active WAL still
-/// reads. Values come back typed as SQLite stored them: NULL is nil (upstream's
-/// `is None` checks depend on it), INTEGER Int64, REAL Double, TEXT String,
+/// reads. Values come back typed as SQLite stored them: NULL is nil (callers'
+/// missing-value checks depend on it), INTEGER Int64, REAL Double, TEXT String,
 /// BLOB Data.
 final class CollectorSQLiteDB {
     struct Failure: Error { let message: String }
@@ -115,7 +114,7 @@ func sqliteText(_ value: Any?) -> String {
 }
 
 /// A SQLite value as the JSON-ish value the shared readers take (Int64 as
-/// NSNumber), so number()/tokenCount()/localDay() read it as upstream does.
+/// NSNumber), so number()/tokenCount()/localDay() read it as they read JSON.
 func sqliteValue(_ value: Any?) -> Any? {
     switch value {
     case let n as Int64: return NSNumber(value: n)

@@ -96,7 +96,7 @@ final class CodexReaderTests: XCTestCase {
     }
 
     func testTokenUsageRecordsWithCompaction() {
-        // Codex 0.163 with a remote compaction (upstream partition test): a
+        // Codex 0.163 with a remote compaction : a
         // record per response, the token_count lines after the first record
         // repeat them, and a record under the same id and total is one response.
         let compaction = 84000, reply = 1000

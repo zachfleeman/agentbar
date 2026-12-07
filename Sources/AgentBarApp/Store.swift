@@ -5,7 +5,7 @@ import AgentBarCore
 import Observation
 import SystemConfiguration
 
-/// The panel's data and state (upstream Main.qml + Panel.qml state). All
+/// The panel's data and state. All
 /// decisions are in the pure files under Logic/; this wires them to files,
 /// timers, the CLI and the view.
 @MainActor @Observable

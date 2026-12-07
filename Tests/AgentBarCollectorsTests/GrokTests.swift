@@ -3,7 +3,7 @@ import XCTest
 @testable import AgentBarCollectors
 @testable import AgentBarCore
 
-// Port of upstream test/agent-usage-grok-test.sh (the contract checks live
+// The Grok collector's cases (the contract checks live
 // elsewhere).
 final class GrokTests: XCTestCase {
     typealias F = CGCDFixture

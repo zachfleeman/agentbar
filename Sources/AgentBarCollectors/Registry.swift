@@ -1,6 +1,6 @@
 import AgentBarCore
 
-/// Every collector, in upstream's manifest order.
+/// Every collector, in display order.
 public enum Registry {
     public static let all: [any Collector] = [
         ClaudeCollector(),

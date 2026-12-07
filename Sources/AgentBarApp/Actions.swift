@@ -72,7 +72,7 @@ enum Actions {
         return p
     }
 
-    /// Fire and forget (upstream's `Util.execArgv`).
+    /// Fire and forget.
     static func run(_ argv: [String]) {
         guard let p = process(argv) else { return }
         p.standardOutput = FileHandle.nullDevice

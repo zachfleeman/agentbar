@@ -2,9 +2,7 @@ import Foundation
 import AgentBarCore
 
 // The Cursor and Grok Bot collectors ask as the same Cursor account, found the
-// same way here, so the two never describe different people (collectors.py
-// cursor_auth_path, cursor_state_db, _cursor_ide_value, cursor_account_name,
-// cursor_token).
+// same way here, so the two never describe different people.
 //
 // macOS:
 // - The Cursor CLI (`cursor-agent`) keeps its sign-in in the login Keychain by

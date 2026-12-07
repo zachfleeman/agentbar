@@ -2,10 +2,9 @@ import SQLite3
 import XCTest
 @testable import AgentBarCore
 
-// OpenCode.scan against fixture databases holding the tables upstream's
-// reader queries, shaped as opencode 1.19.3 writes them. The cases are
-// upstream's test/agent-usage-partition-test.sh fixtures for opencode,
-// checked per reader with each collector's prefilter and filter.
+// OpenCode.scan against fixture databases holding the tables the reader
+// queries, shaped as opencode 1.19.3 writes them, checked per reader with
+// each collector's prefilter and filter.
 
 fileprivate let ocEnv = ["HOME", "AGENTBAR_STATE_DIR", "AGENTBAR_CACHE_DIR", "AGENTBAR_CONFIG_DIR", "PI_CODING_AGENT_DIR",
                          "PI_CODING_AGENT_SESSION_DIR", "OPENCODE_DB", "XDG_DATA_HOME"]
@@ -85,7 +84,7 @@ final class OpenCodeReaderTests: XCTestCase {
 
     // MARK: the partition fixture
 
-    /// Upstream's main fixture for opencode: rows only in `message`, only in
+    /// The main fixture for opencode: rows only in `message`, only in
     /// `session_message`, migrated into both under one id (counted once),
     /// compactions (counted like replies), thinking tokens (counted as output),
     /// a V2 fork whose copies count nowhere while its own reply does, the same
@@ -179,7 +178,7 @@ final class OpenCodeReaderTests: XCTestCase {
     let failed: JSONObject = ["input": 0, "output": 0, "reasoning": 0, "cache": ["read": 0, "write": 0]]
     let answered: JSONObject = ["total": 123827, "input": 121301, "output": 47, "reasoning": 1206, "cache": ["write": 0, "read": 1273]]
 
-    /// upstream "prompts no reply answered", opencode's share: a failed
+    /// "Prompts no reply answered", opencode's share: a failed
     /// prompt counts once on the model its user row names, the answered one
     /// on its step; a session holding only a failed prompt still counts.
     func testUnansweredPromptsCountOnTheirUserRowsModel() {
@@ -205,7 +204,7 @@ final class OpenCodeReaderTests: XCTestCase {
         XCTAssertTrue(synthetic.complete && zai.complete)
     }
 
-    /// upstream's oc-scale case, for correctness only: a tool loop answering a
+    /// The scale case, for correctness only: a tool loop answering a
     /// prompt on two providers books it once, under whichever took the first
     /// step, among many other sessions.
     func testFirstStepAcrossProvidersBooksThePrompt() {

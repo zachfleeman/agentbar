@@ -8,9 +8,8 @@ import Foundation
 // Every reader returns (rows, complete): `complete` false means a source
 // couldn't be read in full, so the scan isn't cached.
 
-/// Claude Code's, MiniMax Code's and Codex's usage another collector bills
-/// (collectors.py scan_routed / routed_sources / routed_match): Claude Code
-/// by Routing.claudeCodeOwner, MiniMax Code by MiniMaxCode.routeOwner, and
+/// Claude Code's, MiniMax Code's and Codex's usage another collector bills:
+/// Claude Code by Routing.claudeCodeOwner, MiniMax Code by MiniMaxCode.routeOwner, and
 /// Codex rollouts routed by base URL.
 public enum Routed {
     /// `reuse: false` reads every Codex rollout again rather than from its

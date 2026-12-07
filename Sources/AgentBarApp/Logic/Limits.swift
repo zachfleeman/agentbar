@@ -80,7 +80,7 @@ enum Limits {
         for w in ws where scopedPart(w.title) == nil {
             var w = w
             w.scoped = []
-            byTitle[w.title] = out.count   // a later duplicate title wins, as in upstream's map
+            byTitle[w.title] = out.count   // a later duplicate title wins
             out.append(w)
         }
         for w in ws {

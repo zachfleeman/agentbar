@@ -1,12 +1,9 @@
 import Foundation
 
 // pi's and omp's JSONL sessions (every profile), read for the replies a
-// collector's accept() takes. Port of collectors.py pi_session_roots,
-// canonical_roots, pi_parent_session, _pi_line, _pi_unsent, _pi_key, _pi_row,
-// _pi_rows and scan_pi_sessions.
+// collector's accept() takes.
 //
-// Upstream finds the files with `rg --no-ignore --hidden`; rg isn't
-// guaranteed on macOS, so the roots are walked with FileManager (regular
+// The roots are walked with FileManager (regular
 // *.jsonl files, hidden ones included, symlinks not followed, as rg walks
 // them) and each line is matched with the same regexes rg was given.
 
@@ -231,7 +228,7 @@ func pyLess(_ a: String, _ b: String) -> Bool {
 
 // MARK: - Session lines
 
-/// The dedup key of one session line (collectors.py _pi_key), and the keys
+/// The dedup key of one session line, and the keys
 /// the reader derives from it.
 indirect enum PiKey: Hashable {
     /// A reply with a response id: (provider, responseId, timestamp).
@@ -257,7 +254,7 @@ struct PiContext {
     var reference: JSONObject
 }
 
-/// What one session line says (collectors.py _pi_line).
+/// What one session line says.
 enum PiLine {
     /// A model switch.
     case model(PiContext)
@@ -331,7 +328,7 @@ enum PiLine {
     var isPrompt: Bool { if case .prompt = self { return true } else { return false } }
 }
 
-/// One row a session file yields (collectors.py _pi_rows' tuples).
+/// One row a session file yields.
 struct PiOut {
     var line: Int
     var key: PiKey

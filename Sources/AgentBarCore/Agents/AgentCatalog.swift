@@ -4,7 +4,7 @@ import Foundation
 /// OpenCode on a saved key, and the desktop app a subscription has.
 public enum AgentCatalog {
     /// Panel line (provider id) → the coding harness its terminal button
-    /// opens (upstream Panel.qml `harnesses`). Grok Bot, Ollama and the key
+    /// opens. Grok Bot, Ollama and the key
     /// providers have none of their own.
     public static let harnesses: [String: String] = [
         "agy": "agy", "claude": "claude", "codex": "codex", "copilot": "copilot", "cursor": "cursor-agent",

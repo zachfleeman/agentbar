@@ -1,8 +1,7 @@
 import Foundation
 
-// The record contract. Collectors
-// build it as a JSON object, as upstream does, so a port reads line for line
-// against the Python; the app decodes it into `UsageRecord` (Model.swift).
+// The record contract. Collectors build it as a JSON object; the app decodes
+// it into `UsageRecord` (Model.swift).
 
 public let SCAN_REUSE_SECONDS: Double = 20
 public let LIMITS_ONLY_REUSE_SECONDS: Double = 900

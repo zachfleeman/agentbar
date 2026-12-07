@@ -2,8 +2,7 @@ import XCTest
 @testable import AgentBarCore
 
 // Pi.scan against fixture sessions shaped as pi 1.4.0 and omp 18.12.6 write
-// them. The cases are upstream's test/agent-usage-partition-test.sh fixtures
-// for pi and omp, checked per reader with each collector's pattern and filter
+// them, checked per reader with each collector's pattern and filter
 // instead of through whole collectors.
 
 fileprivate let piEnv = ["HOME", "AGENTBAR_STATE_DIR", "AGENTBAR_CACHE_DIR", "AGENTBAR_CONFIG_DIR", "PI_CODING_AGENT_DIR",
@@ -94,7 +93,7 @@ final class PiReaderTests: XCTestCase {
 
     // MARK: the partition fixture
 
-    /// Upstream's main fixture for pi and omp: every store root, a fork, a
+    /// The main fixture for pi and omp: every store root, a fork, a
     /// profile nested in the default root, totalTokens-only usage, a zero
     /// stamp, and a compaction billing the reply before it. Two providers share
     /// each file, and each reply counts once, under its own provider alone.
@@ -205,7 +204,7 @@ final class PiReaderTests: XCTestCase {
         ["type": "model_change", "id": id, "timestamp": piStamp(), "runtime": ["version": "18.12.6"], "model": "\(provider)/\(model)"]
     }
 
-    /// upstream "prompts no reply answered", pi and omp's share: a failed
+    /// "Prompts no reply answered", pi and omp's share: a failed
     /// prompt books the model it failed on; one typed at an untrusted time
     /// counts nowhere; omp's prompt with no reply at all books on the model
     /// switch, found though no line names its provider.
@@ -247,7 +246,7 @@ final class PiReaderTests: XCTestCase {
 
     // MARK: requests that never got a reply
 
-    /// upstream "requests that never got a reply": a prompt killed
+    /// "Requests that never got a reply": a prompt killed
     /// mid-request books the model the session was on, a fork copying it
     /// books it once, omp's reply written twice is one response, and a request
     /// omp refused before sending counts nowhere.
@@ -296,7 +295,7 @@ final class PiReaderTests: XCTestCase {
 
     // MARK: a prompt a fork answered on another provider
 
-    /// upstream "A pi or omp prompt a fork answered on another provider":
+    /// "A pi or omp prompt a fork answered on another provider":
     /// counted once, by the provider that answered it, even when the fork
     /// holds no line of the parent's provider.
     func testPromptAForkAnsweredCountsUnderTheAnsweringProvider() {
@@ -395,7 +394,7 @@ final class PiReaderTests: XCTestCase {
         XCTAssertTrue(zai.rows.allSatisfy { $0.day == Day.today })
     }
 
-    /// upstream's Kimchi case for pi-format stores: its harness root passed
+    /// The Kimchi case for pi-format stores: its harness root passed
     /// beside pi's and omp's, its gateway ids matched by prefix, and a
     /// lookalike id (kimchi-proxy) counted nowhere.
     func testExplicitRootsWithKimchiHarness() {
@@ -414,7 +413,7 @@ final class PiReaderTests: XCTestCase {
         session(pi.appendingPathComponent("pi-kimchi-dev.jsonl"), "kimchi-dev", "zqk02-kimi-k2.6", 102)
         session(pi.appendingPathComponent("pi-lookalike.jsonl"), "kimchi-proxy", "zqk00-glm-5", 999)
         session(omp.appendingPathComponent("omp-kimchi.jsonl"), "kimchi", "zqk03-kimi-k2.5", 103, omp: true)
-        session(omp.appendingPathComponent("omp-upstream.jsonl"), "kimchi-dev/zai", "zqk04-glm-5.2", 104, omp: true)
+        session(omp.appendingPathComponent("omp-gateway.jsonl"), "kimchi-dev/zai", "zqk04-glm-5.2", 104, omp: true)
         session(omp.appendingPathComponent("omp-experimental.jsonl"), "kimchi-experimental", "zqk05-deepseek-v4", 105, omp: true)
         session(harness.appendingPathComponent("harness-kimchi.jsonl"), "kimchi", "zqk06-glm-5.2", 106)
         XCTAssertEqual(Pi.kimchiSessionsRoot.path, home.appendingPathComponent(".config/kimchi/harness/sessions").path)

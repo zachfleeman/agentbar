@@ -2,7 +2,7 @@ import Foundation
 
 // MiniMax Code's sessions under $MINIMAX_DATA_DIR (or $MAVIS_DATA_DIR, else
 // ~/.minimax)/v2/sessions/<…>/messages.jsonl, and the custom providers its
-// config.yaml routes elsewhere. Port of collectors.py mcode_* / scan_mcode.
+// config.yaml routes elsewhere.
 
 public enum MiniMaxCode {
     /// The routes that are MiniMax's own.

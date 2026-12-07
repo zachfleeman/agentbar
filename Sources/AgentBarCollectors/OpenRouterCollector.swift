@@ -273,8 +273,7 @@ public struct OpenRouterCollector: Collector {
         for row in dbRows { stats.addRow(row, model: modelName(row.model)) }
         let (piRows, piComplete) = Pi.scan(pattern: #""provider"\s*:\s*"openrouter""#, roots: piRoots, accept: billedHere)
         for row in piRows { stats.addRow(row, model: modelName(row.model)) }
-        // DeepSeek Harness's pi-ai openrouter route (upstream scan_dsh) has
-        // no Swift reader yet; see docs in the port report.
+        // DeepSeek Harness's pi-ai openrouter route has no reader yet.
         // Claude Code pointed at OpenRouter's Anthropic-compatible API, and
         // MiniMax Code's custom providers (its OpenRouter preset among them).
         let (routedRows, routedComplete) = Routed.scan(owner: "openrouter", reuse: reuse)

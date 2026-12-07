@@ -2,8 +2,7 @@ import Foundation
 import SQLite3
 
 // opencode's message stores (`message` and V2 `session_message`), opened
-// read-only. Port of collectors.py opencode_db, opencode_credential_key,
-// _opencode_tokens, _opencode_row and scan_opencode.
+// read-only.
 
 public enum OpenCode {
     /// The database opencode itself reads.
@@ -121,7 +120,7 @@ public enum OpenCode {
     }
 }
 
-/// Which typed prompt a row answers (collectors.py's `turn`).
+/// Which typed prompt a row answers.
 enum OpenCodeTurn: Hashable {
     case message(String)
     case parent(String, String)
@@ -422,8 +421,7 @@ enum SQLiteValue: Hashable {
 
 struct SQLiteError: Error { let message: String }
 
-/// A database opened read-only through a `file:` URI with `mode=ro`, as
-/// collectors.py connects.
+/// A database opened read-only through a `file:` URI with `mode=ro`.
 final class SQLiteReader {
     private var handle: OpaquePointer?
 

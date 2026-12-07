@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 /// Sizes and color roles mapped to macOS: semantic
-/// NSColors and the accent color, with upstream's alpha ratios.
+/// NSColors and the accent color, with fixed alpha ratios.
 enum Theme {
     /// The panel and cards use 10; small controls 6 (a 10 radius
     /// on a 23 px button reads as a circle).
@@ -78,6 +78,6 @@ enum Glyph {
 }
 
 extension AppInfo {
-    /// The hero title on the index (upstream "Agents").
+    /// The hero title on the index ("Agents").
     static let heroTitle = "Agents"
 }

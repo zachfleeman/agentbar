@@ -127,7 +127,6 @@ enum Py {
     /// Session roots by realpath, so an override that aliases another root
     /// through a symlink is scanned under one spelling. A root inside another is
     /// already read with it, so it is dropped rather than counted twice
-    /// (collectors.py canonical_roots).
     static func canonicalRoots(_ roots: [URL]) -> [URL] {
         var seen = Set<String>()
         let canonical = roots.map { $0.resolvingSymlinksInPath().standardizedFileURL.path }.filter { seen.insert($0).inserted }

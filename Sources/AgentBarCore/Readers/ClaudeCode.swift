@@ -4,7 +4,6 @@ import Foundation
 
 // Claude Code's transcripts under ~/.claude/projects (CLAUDE_CONFIG_DIR),
 // read through a per-file index every reader shares.
-// Port of collectors.py: claude_code_* (lines ~1595-2340).
 
 public enum ClaudeCode {
     public static var dir: URL {
@@ -697,7 +696,7 @@ public enum ClaudeCode {
         // per agent), so one of them brings the index up to date while the
         // others wait on its lock and then find nothing left to read. An index
         // that already answers for every transcript is read without waiting.
-        // Sorted by path (upstream walks directory order): when one API message
+        // Sorted by path, so results are deterministic: when one API message
         // shows up in several transcripts with the same output count, the last
         // file visited wins, and the numbers must not move between runs.
         let files = transcripts(projects)
@@ -929,7 +928,7 @@ public enum ClaudeCode {
     }
 }
 
-// MARK: - Python truthiness, for reading Claude Code's lines as upstream does
+// MARK: - Truthiness, for reading Claude Code's loosely typed lines
 
 /// A value Python reads as true: not None, False, 0, "", [] or {}.
 private func ccTruthy(_ value: Any?) -> Bool {

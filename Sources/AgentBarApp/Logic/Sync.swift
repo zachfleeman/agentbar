@@ -1,8 +1,8 @@
 import Foundation
 
-/// The panel's settings, read from `Paths.settingsFile` with
-/// upstream's rules (AgentBarCore's `Settings` clamps and parses a little
-/// differently, so the app reads the raw keys itself).
+/// The panel's settings, read from `Paths.settingsFile` (AgentBarCore's
+/// `Settings` clamps and parses a little differently, so the app reads the
+/// raw keys itself).
 struct PanelSettings: Equatable, Sendable {
     var refreshIntervalSec: Double = 900
     var syncOn = false

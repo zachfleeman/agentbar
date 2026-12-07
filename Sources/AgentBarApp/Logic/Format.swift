@@ -68,7 +68,7 @@ enum Fmt {
     }
 
     /// Collectors write fixed English and AgentBar is English only, so these
-    /// map to themselves (upstream localizes them).
+    /// map to themselves.
     static func statusDisplayText(_ s: String) -> String { s }
     static func helpDisplayText(_ h: String) -> String { h }
 

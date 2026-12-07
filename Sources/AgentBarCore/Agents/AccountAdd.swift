@@ -69,7 +69,7 @@ public enum AccountAdd {
             + singleSignIn.map { "\($0) first" }
     }
 
-    /// What a key check's usage status means (upstream key_login): nil when
+    /// What a key check's usage status means: nil when
     /// the provider vouched for the key, else the failure to report.
     public enum KeyVerdict: Equatable { case accepted, refused, unchecked }
 

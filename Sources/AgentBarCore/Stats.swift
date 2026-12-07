@@ -1,6 +1,6 @@
 import Foundation
 
-/// One counted reply from a shared store, normalized (collectors.py UsageRow).
+/// One counted reply from a shared store, normalized.
 /// `session` is the session it counts toward; `prompts` how many typed
 /// prompts it answered; `cost` dollars the store wrote beside it.
 public struct UsageRow: Sendable, Hashable, Codable {
