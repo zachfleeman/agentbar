@@ -69,9 +69,6 @@ struct DayCount: Hashable, Sendable {
 
 /// The stat fields of a record.
 struct UsageStats: Hashable, Sendable {
-    var providerName = ""
-    var ready = false
-    var hasLocalStats = true
     var hasPromptStats = true
     var todayPrompts = 0
     var todaySessions = 0
@@ -220,9 +217,6 @@ func parseSpend(_ v: Any?) -> Spend? {
 /// The stat fields of a record.
 func parseStats(_ json: [String: Any]) -> UsageStats {
     var s = UsageStats()
-    s.providerName = jsString(json["providerName"])
-    s.ready = isTrue(json["ready"])
-    s.hasLocalStats = notFalse(json["hasLocalStats"])
     s.hasPromptStats = notFalse(json["hasPromptStats"])
     s.todayPrompts = jsNum(json["todayPrompts"])
     s.todaySessions = jsNum(json["todaySessions"])
@@ -275,8 +269,6 @@ extension UsageRecord {
         switchThreshold = threshold.isFinite && threshold != 0 ? threshold : 95
         resetCredits = parseResetCredits(json["resetCredits"])
         stats = parseStats(json)
-        stats.providerName = name
-        stats.ready = ready
     }
 }
 

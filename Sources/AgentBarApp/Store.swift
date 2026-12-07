@@ -206,10 +206,7 @@ final class Store {
 
     /// `setProviderShown`, on AgentBarCore's settings file.
     func setProviderShown(_ id: String, _ shown: Bool) {
-        let raw = readJSON(Paths.settingsFile)
-        let enabledFalse = ((raw["providers"] as? [String: Any])?[id] as? [String: Any])?["enabled"] as? Bool == false
-        let hidden = (raw["hidden"] as? [Any] ?? []).contains { ($0 as? String) == id }
-        if shown && !enabledFalse && !hidden { return }
+        if shown && Settings.load().enabled(id) { return }
         Settings.update { raw in
             var providers = raw["providers"] as? [String: Any] ?? [:]
             var entry = providers[id] as? [String: Any] ?? [:]
@@ -345,7 +342,7 @@ final class Store {
             if setupShown { return add.reauth ? "Signing in again" : "Setting up" }
             return blankSlate ? "The first one is your default" : "Subscription or per use"
         }
-        return shownPhrase.isEmpty ? "No usage yet" : shownPhrase
+        return shownPhrase.isEmpty ? "Usage and limits" : shownPhrase
     }
 
 
